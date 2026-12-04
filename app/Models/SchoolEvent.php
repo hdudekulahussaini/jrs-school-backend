@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Carbon\Carbon;
 
 class SchoolEvent extends Model
@@ -19,11 +20,13 @@ class SchoolEvent extends Model
         'badge_month',
         'description',
         'image_path',
+        'event_tab_id',
         'sort_order',
         'is_active',
     ];
 
     protected $casts = [
+        'event_tab_id' => 'integer',
         'is_active' => 'boolean',
         'sort_order' => 'integer',
         'event_date' => 'date:Y-m-d',
@@ -80,6 +83,14 @@ class SchoolEvent extends Model
     }
 
     /**
+     * Optional linked Level 1 Events Page Tab.
+     */
+    public function linkedTab(): BelongsTo
+    {
+        return $this->belongsTo(EventTab::class, 'event_tab_id');
+    }
+
+    /**
      * Centralized validation rules for School Events.
      */
     public static function validationRules($id = null): array
@@ -92,6 +103,7 @@ class SchoolEvent extends Model
             'description' => 'nullable|string',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:5120',
             'image_path' => 'nullable|string|max:1000',
+            'event_tab_id' => 'nullable|integer|exists:event_tabs,id',
             'sort_order' => 'nullable|integer|min:0',
             'is_active' => 'nullable|boolean',
         ];

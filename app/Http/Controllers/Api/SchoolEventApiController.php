@@ -14,10 +14,25 @@ class SchoolEventApiController extends Controller
     public function getActiveEvents(): JsonResponse
     {
         $events = SchoolEvent::where('is_active', true)
+            ->with(['linkedTab:id,name,slug,is_active'])
             ->orderBy('sort_order', 'asc')
             ->orderBy('event_date', 'desc')
             ->orderBy('id', 'desc')
-            ->get();
+            ->get()
+            ->map(function (SchoolEvent $event) {
+                $tab = $event->linkedTab;
+                $event->unsetRelation('linkedTab');
+
+                $data = $event->toArray();
+                $data['linked_tab'] = ($tab && $tab->is_active) ? [
+                    'id' => $tab->id,
+                    'name' => $tab->name,
+                    'slug' => $tab->slug,
+                ] : null;
+
+                return $data;
+            })
+            ->values();
 
         return response()->json([
             'success' => true,

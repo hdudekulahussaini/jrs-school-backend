@@ -27,6 +27,7 @@ class SchoolEventRequest extends FormRequest
             'description' => 'nullable|string',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:5120',
             'image_url' => 'nullable|string|max:1000',
+            'event_tab_id' => 'nullable|integer|exists:event_tabs,id',
             'sort_order' => 'nullable|integer|min:0',
             'is_active' => 'nullable',
         ];
@@ -44,6 +45,7 @@ class SchoolEventRequest extends FormRequest
             'badge_month' => 'Badge Month',
             'description' => 'Event Description',
             'image' => 'Event Photo',
+            'event_tab_id' => 'Events Page Tab',
             'sort_order' => 'Sort Order',
         ];
     }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\EventTab;
 use App\Models\SchoolEvent;
 use App\Http\Requests\SchoolEventRequest;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ class SchoolEventController extends Controller
      */
     public function index(Request $request)
     {
-        $query = SchoolEvent::query();
+        $query = SchoolEvent::with('linkedTab');
 
         if ($request->filled('search')) {
             $term = $request->search;
@@ -55,7 +56,8 @@ class SchoolEventController extends Controller
     public function create()
     {
         $nextOrder = (SchoolEvent::max('sort_order') ?? 0) + 1;
-        return view('admin.events.create', compact('nextOrder'));
+        $eventTabs = EventTab::orderBy('sort_order', 'asc')->orderBy('id', 'asc')->get();
+        return view('admin.events.create', compact('nextOrder', 'eventTabs'));
     }
 
     /**
@@ -66,6 +68,7 @@ class SchoolEventController extends Controller
         $validated = $request->validated();
         $validated['is_active'] = $request->has('is_active');
         $validated['sort_order'] = $request->input('sort_order', 0);
+        $validated['event_tab_id'] = $request->filled('event_tab_id') ? $request->integer('event_tab_id') : null;
 
         // Derive badge day and month from event_date if not explicitly provided
         if (!empty($validated['event_date'])) {
@@ -115,7 +118,8 @@ class SchoolEventController extends Controller
     public function edit($id)
     {
         $event = SchoolEvent::findOrFail($id);
-        return view('admin.events.edit', compact('event'));
+        $eventTabs = EventTab::orderBy('sort_order', 'asc')->orderBy('id', 'asc')->get();
+        return view('admin.events.edit', compact('event', 'eventTabs'));
     }
 
     /**
@@ -128,6 +132,7 @@ class SchoolEventController extends Controller
 
         $validated['is_active'] = $request->has('is_active');
         $validated['sort_order'] = $request->input('sort_order', 0);
+        $validated['event_tab_id'] = $request->filled('event_tab_id') ? $request->integer('event_tab_id') : null;
 
         // Derive badge day and month from event_date if provided
         if (!empty($validated['event_date'])) {

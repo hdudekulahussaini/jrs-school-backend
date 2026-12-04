@@ -492,6 +492,35 @@
                     </a>
                 </div>
             </div>
+
+            <!-- Events Page (JRS Schools) Dropdown -->
+            @php
+                $isEventsPageActive = request()->routeIs('admin.event-tabs.*') || request()->routeIs('admin.event-sub-tabs.*');
+            @endphp
+            <div class="space-y-1">
+                <button type="button" 
+                        id="eventsPageDropdownBtn"
+                        onclick="toggleEventsPageDropdown()" 
+                        class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all {{ $isEventsPageActive ? 'bg-white/15 text-white font-semibold' : 'text-white/70 hover:text-white hover:bg-white/10' }}">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 shrink-0 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        <span>Events Page</span>
+                    </div>
+                    <svg id="eventsPageDropdownArrow" class="w-4 h-4 shrink-0 transition-transform duration-200 {{ $isEventsPageActive ? 'rotate-180 text-white' : 'text-white/60' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+
+                <div id="eventsPageDropdownMenu" class="{{ $isEventsPageActive ? '' : 'hidden' }} pl-4 pr-1 py-1 space-y-1 border-l border-white/10 ml-5">
+                    <a href="{{ route('admin.event-tabs.index') }}" class="flex items-center gap-2.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors {{ request()->routeIs('admin.event-tabs.*') ? 'bg-jrs-red text-white font-semibold shadow-xs' : 'text-white/70 hover:text-white hover:bg-white/10' }}">
+                        <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.event-tabs.*') ? 'bg-white ring-2 ring-white/30' : 'bg-white/40' }}"></span>
+                        <span>Tabs (Level 1)</span>
+                    </a>
+
+                    <a href="{{ route('admin.event-sub-tabs.index') }}" class="flex items-center gap-2.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors {{ request()->routeIs('admin.event-sub-tabs.*') ? 'bg-jrs-red text-white font-semibold shadow-xs' : 'text-white/70 hover:text-white hover:bg-white/10' }}">
+                        <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.event-sub-tabs.*') ? 'bg-white ring-2 ring-white/30' : 'bg-white/40' }}"></span>
+                        <span>Sub-tabs & Media</span>
+                    </a>
+                </div>
+            </div>
         </div>
 
         <!-- SECTION 3: INQUIRIES & CRM -->

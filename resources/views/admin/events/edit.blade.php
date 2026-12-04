@@ -134,6 +134,25 @@
                         </label>
                     </div>
                 </div>
+
+                <!-- Optional Link to Separate Events Page Tab -->
+                <div>
+                    <label for="event_tab_id" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Link to Events Page Tab (Optional)
+                    </label>
+                    <select name="event_tab_id" id="event_tab_id" class="flex h-9 w-full rounded-md border {{ $errors->has('event_tab_id') ? 'border-jrs-red ring-1 ring-jrs-red' : 'border-slate-200' }} bg-white px-3 py-1 text-xs sm:text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-jrs-navy">
+                        <option value="">-- None (No link to Events page) --</option>
+                        @foreach($eventTabs ?? [] as $tab)
+                            <option value="{{ $tab->id }}" {{ (string) old('event_tab_id', $event->event_tab_id) === (string) $tab->id ? 'selected' : '' }}>
+                                {{ $tab->name }} ({{ $tab->slug }}){{ !$tab->is_active ? ' [Inactive]' : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <span class="text-[11px] text-slate-400">When selected, clicking this homepage event card can navigate React directly to this Tab on the Events page.</span>
+                    @error('event_tab_id')
+                        <p class="text-xs text-jrs-red mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
             </div>
 
             <!-- Form Actions -->

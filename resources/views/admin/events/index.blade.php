@@ -102,6 +102,13 @@
                                             <span>{{ $event->event_date->format('F d, Y') }}</span>
                                         </div>
                                     @endif
+                                    @if($event->linkedTab)
+                                        <div>
+                                            <a href="{{ route('admin.event-sub-tabs.index', ['tab_id' => $event->linkedTab->id]) }}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition-colors">
+                                                <span>Linked Tab: {{ $event->linkedTab->name }} ({{ $event->linkedTab->slug }})</span>
+                                            </a>
+                                        </div>
+                                    @endif
                                 </div>
                             </td>
 

@@ -2103,6 +2103,12 @@
                                             "badge_month": "JAN",
                                             "description": "Patriotic march-past, cultural performances, and flag hoisting ceremony.",
                                             "image_path": "uploads/events/event_1.jpg",
+                                            "event_tab_id": 1,
+                                            "linked_tab": {
+                                                "id": 1,
+                                                "name": "Sports Events",
+                                                "slug": "sports-events"
+                                            },
                                             "sort_order": 1,
                                             "is_active": true,
                                             "created_at": "2026-11-05T07:46:24.000000Z",
@@ -2157,6 +2163,29 @@
                                                         "type": "string",
                                                         "example": "uploads/events/event_1.jpg",
                                                         "nullable": true
+                                                    },
+                                                    "event_tab_id": {
+                                                        "type": "integer",
+                                                        "example": 1,
+                                                        "nullable": true
+                                                    },
+                                                    "linked_tab": {
+                                                        "type": "object",
+                                                        "nullable": true,
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "name": {
+                                                                "type": "string",
+                                                                "example": "Sports Events"
+                                                            },
+                                                            "slug": {
+                                                                "type": "string",
+                                                                "example": "sports-events"
+                                                            }
+                                                        }
                                                     },
                                                     "sort_order": {
                                                         "type": "integer",
@@ -5042,6 +5071,111 @@
                                 }
                             }
                         }
+                    }
+                }
+            }
+        },
+        "/events-page": {
+            "get": {
+                "tags": [
+                    "Events Page"
+                ],
+                "summary": "Get all active Events Page tabs (Level 1 with slug) and nested sub-tabs with images & videos",
+                "responses": {
+                    "200": {
+                        "description": "Events page tabs and sub-tabs retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "example": {
+                                    "success": true,
+                                    "message": "Events page data retrieved successfully",
+                                    "count": 1,
+                                    "data": [
+                                        {
+                                            "id": 1,
+                                            "name": "Sports Events",
+                                            "slug": "sports-events",
+                                            "sort_order": 1,
+                                            "sub_tabs": [
+                                                {
+                                                    "id": 1,
+                                                    "name": "Annual Sports Day",
+                                                    "sort_order": 1,
+                                                    "images": [
+                                                        "http://jrs-school.test/uploads/events-page/images/img1.jpg"
+                                                    ],
+                                                    "videos": [
+                                                        {
+                                                            "url": "http://jrs-school.test/uploads/events-page/videos/vid1.mp4",
+                                                            "is_external": false,
+                                                            "embed_url": null
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/events-page/{slug}": {
+            "get": {
+                "tags": [
+                    "Events Page"
+                ],
+                "summary": "Get a single active Events Page tab by slug with its sub-tabs and media",
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "sports-events"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Event tab retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "example": {
+                                    "success": true,
+                                    "message": "Event tab retrieved successfully",
+                                    "data": {
+                                        "id": 1,
+                                        "name": "Sports Events",
+                                        "slug": "sports-events",
+                                        "sort_order": 1,
+                                        "sub_tabs": [
+                                            {
+                                                "id": 1,
+                                                "name": "Annual Sports Day",
+                                                "sort_order": 1,
+                                                "images": [
+                                                    "http://jrs-school.test/uploads/events-page/images/img1.jpg"
+                                                ],
+                                                "videos": [
+                                                    {
+                                                        "url": "http://jrs-school.test/uploads/events-page/videos/vid1.mp4",
+                                                        "is_external": false,
+                                                        "embed_url": null
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Event tab not found"
                     }
                 }
             }

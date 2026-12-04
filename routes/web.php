@@ -17,6 +17,8 @@ use App\Http\Controllers\Admin\HomeStatController;
 use App\Http\Controllers\Admin\HomeBannerController;
 use App\Http\Controllers\Admin\NewsTickerController;
 use App\Http\Controllers\Admin\SchoolEventController;
+use App\Http\Controllers\Admin\EventTabController;
+use App\Http\Controllers\Admin\EventSubTabController;
 use App\Http\Controllers\Admin\VisionMissionController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\CampusLifeController;
@@ -203,6 +205,12 @@ Route::prefix('admin')->middleware(['auth'])->group(function () {
     // Latest Events Full CRUD Resource
     Route::resource('/events', SchoolEventController::class)->names('admin.events');
     Route::post('/events/{id}/toggle', [SchoolEventController::class, 'toggle'])->name('admin.events.toggle');
+
+    // JRS Schools Separate Events Page (Level 1 Tabs with Slug + Level 2 & 3 Sub-tabs & Media)
+    Route::resource('/event-tabs', EventTabController::class)->names('admin.event-tabs');
+    Route::post('/event-tabs/{id}/toggle', [EventTabController::class, 'toggle'])->name('admin.event-tabs.toggle');
+    Route::resource('/event-sub-tabs', EventSubTabController::class)->names('admin.event-sub-tabs');
+    Route::post('/event-sub-tabs/{id}/toggle', [EventSubTabController::class, 'toggle'])->name('admin.event-sub-tabs.toggle');
 
     // Careers Page - Teaching at JRS Overview Full CRUD Resource
     Route::resource('/careers-teaching', CareerSectionController::class)->names('admin.careers-teaching');

@@ -128,6 +128,7 @@
             toggleDropdown('mandatoryDropdownMenu', 'mandatoryDropdownArrow');
         }
         function toggleGalleryDropdown() { toggleDropdown('galleryDropdownMenu', 'galleryDropdownArrow'); }
+        function toggleEventsPageDropdown() { toggleDropdown('eventsPageDropdownMenu', 'eventsPageDropdownArrow'); }
 
     </script>
     @stack('scripts')

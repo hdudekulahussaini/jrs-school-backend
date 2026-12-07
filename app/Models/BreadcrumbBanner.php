@@ -206,6 +206,15 @@ class BreadcrumbBanner extends Model
                 'stats' => [],
             ],
             [
+                'name' => 'Events',
+                'slug' => 'events',
+                'nav_path' => '/events',
+                'breadcrumb_title' => 'Events',
+                'title' => 'Campus',
+                'highlighted_title' => 'Events',
+                'stats' => [],
+            ],
+            [
                 'name' => 'Contact',
                 'slug' => 'contact',
                 'nav_path' => '/contact',
@@ -253,6 +262,8 @@ class BreadcrumbBanner extends Model
             'video-gallery' => 'videos',
             'create-life-skills' => 'videos',
             'gallery/create-life-skills' => 'videos',
+            'campus-events' => 'events',
+            'jrs-events' => 'events',
         ];
 
         if (isset($aliases[$normalized])) {

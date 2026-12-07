@@ -31,17 +31,19 @@ class BreadcrumbBannerController extends Controller
             $supportedSlugs = collect(BreadcrumbBanner::supportedPages())->pluck('slug')->toArray();
             BreadcrumbBanner::whereNotIn('page_slug', $supportedSlugs)->delete();
 
-            // Auto-create videos banner with default content if not already present
-            if (!BreadcrumbBanner::where('page_slug', 'videos')->exists()) {
-                $videoPage = collect(BreadcrumbBanner::supportedPages())->firstWhere('slug', 'videos');
-                if ($videoPage) {
-                    BreadcrumbBanner::create([
-                        'page_name' => $videoPage['name'],
-                        'page_slug' => $videoPage['slug'],
-                        'breadcrumb_title' => $videoPage['breadcrumb_title'],
-                        'title' => $videoPage['title'],
-                        'highlighted_title' => $videoPage['highlighted_title'],
-                    ]);
+            // Auto-create default banners for newly added navigation pages if not already present
+            foreach (['videos', 'events'] as $autoSlug) {
+                if (!BreadcrumbBanner::where('page_slug', $autoSlug)->exists()) {
+                    $pageConfig = collect(BreadcrumbBanner::supportedPages())->firstWhere('slug', $autoSlug);
+                    if ($pageConfig) {
+                        BreadcrumbBanner::create([
+                            'page_name' => $pageConfig['name'],
+                            'page_slug' => $pageConfig['slug'],
+                            'breadcrumb_title' => $pageConfig['breadcrumb_title'],
+                            'title' => $pageConfig['title'],
+                            'highlighted_title' => $pageConfig['highlighted_title'],
+                        ]);
+                    }
                 }
             }
         }

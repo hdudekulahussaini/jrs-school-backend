@@ -30,7 +30,7 @@
             <p class="text-xs text-slate-500 mt-0.5">Configure headline text, preset category badge, and redirection link.</p>
         </div>
 
-        <form action="{{ route('admin.tickers.store') }}" method="POST" class="space-y-6">
+        <form action="{{ route('admin.tickers.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
             @csrf
 
             <!-- Announcement Title -->
@@ -77,16 +77,7 @@
                 </div>
             </div>
 
-            <!-- Target Link URL -->
-            <div>
-                <label for="link_url" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Target Click URL / Web Link <span class="text-slate-400 font-normal lowercase">(optional)</span>
-                </label>
-                <div class="relative">
-                    <input type="text" name="link_url" id="link_url" value="{{ old('link_url') }}" placeholder="https://jrs-school.vercel.app/admissions" class="flex h-9 w-full rounded-md border {{ $errors->has('link_url') ? 'border-red-500 ring-1 ring-red-500' : 'border-slate-200' }} bg-transparent px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950">
-                </div>
-                <p class="text-[11px] text-slate-400 mt-1.5">If set, clicking the announcement in the marquee opens this page.</p>
-            </div>
+            @include('admin.tickers._link_upload')
 
             <!-- Submit Buttons (shadcn/ui style) -->
             <div class="pt-6 border-t border-slate-100 flex items-center justify-end gap-3">

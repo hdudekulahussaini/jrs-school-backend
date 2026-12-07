@@ -33,6 +33,7 @@ class PrincipalMessageRequest extends FormRequest
             'profile_badge' => 'nullable|string|max:100',
             'name' => 'required|string|max:191',
             'sub_title' => 'nullable|string|max:191',
+            'qualifications' => 'nullable|string|max:500',
 
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:3072',
             'remove_image' => 'nullable|boolean',

@@ -88,6 +88,11 @@
                                         {{ $item->sub_title }}
                                     </div>
                                 @endif
+                                @if($item->qualifications)
+                                    <div class="text-[11px] font-medium text-indigo-700 bg-indigo-50 border border-indigo-200 inline-block px-2 py-0.5 rounded">
+                                        {{ $item->qualifications }}
+                                    </div>
+                                @endif
                             </td>
 
                             <!-- Address & Message -->

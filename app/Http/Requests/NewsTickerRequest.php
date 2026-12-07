@@ -27,6 +27,8 @@ class NewsTickerRequest extends FormRequest
             'title' => 'required|string|min:3|max:500',
             'badge_text' => 'nullable|string|max:50',
             'link_url' => 'nullable|string|max:1000',
+            'pdf_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png,webp,doc,docx|max:10240',
+            'remove_pdf' => 'nullable|boolean',
             'sort_order' => 'nullable|integer|min:0',
             'is_active' => 'nullable|boolean',
         ];
@@ -41,6 +43,8 @@ class NewsTickerRequest extends FormRequest
             'title.required' => 'The ticker announcement text is required.',
             'title.min' => 'The ticker title must be at least 3 characters.',
             'title.max' => 'The ticker title cannot exceed 500 characters.',
+            'pdf_file.mimes' => 'Uploaded file must be a PDF, JPG, PNG, WEBP, DOC, or DOCX.',
+            'pdf_file.max' => 'Uploaded file size must not exceed 10MB.',
             'sort_order.integer' => 'Sort order must be an integer number.',
         ];
     }

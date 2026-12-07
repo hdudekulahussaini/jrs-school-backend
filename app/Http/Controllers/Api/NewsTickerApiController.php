@@ -20,17 +20,24 @@ class NewsTickerApiController extends Controller
 
     public function getActiveTickers(): JsonResponse
     {
-
         $tickers = NewsTicker::where('is_active', true)
             ->orderBy('sort_order', 'asc')
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->get()
+            ->map(function (NewsTicker $ticker) {
+                $data = $ticker->toArray();
+                $pdfUrl = $ticker->pdf_full_url;
+                $data['pdf_url'] = $pdfUrl;
+                $data['link_url'] = $ticker->link_url ?: $pdfUrl;
+                return $data;
+            })
+            ->values();
 
         return response()->json([
             'success' => true,
             'count' => $tickers->count(),
             'data' => $tickers
-        ], 200);
+        ], 200, [], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
     }
 
     /**

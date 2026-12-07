@@ -24,7 +24,7 @@
             <span class="text-xs text-slate-400">ID #{{ $step->id }}</span>
         </div>
 
-        <form action="{{ route('admin.admission-steps.update', $step->id) }}" method="POST" class="p-6 space-y-6">
+        <form action="{{ route('admin.admission-steps.update', $step->id) }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-6">
             @csrf
             @method('PUT')
 
@@ -52,86 +52,23 @@
             <!-- Divider -->
             <div class="border-t border-slate-100"></div>
 
-            <!-- Badge Icon Section matching user format -->
+            <!-- Step Image Upload -->
             <div class="space-y-3 pt-1">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                    <label for="icon" class="text-sm font-semibold text-slate-800">
-                        Badge Icon (Bootstrap Icon / FontAwesome / SVG) <span class="text-rose-500">*</span>
+                @include('admin.partials.image-upload', [
+                    'name' => 'image',
+                    'id' => 'image',
+                    'label' => 'Step Image',
+                    'current' => $step->image_full_url,
+                ])
+
+                @if($step->image_full_url)
+                    <label class="inline-flex items-center gap-2 text-xs font-medium text-red-600 cursor-pointer select-none">
+                        <input type="checkbox" name="remove_image" value="1" class="h-3.5 w-3.5 rounded border-slate-300 text-red-600 focus:ring-red-600">
+                        <span>Remove current uploaded image</span>
                     </label>
-                    <span class="text-xs text-slate-400">Overlapping badge icon displayed on the approach card</span>
-                </div>
+                @endif
 
-                <!-- Input row with Icon Preview Badge -->
-                <div class="flex items-center gap-3">
-                    <div id="icon-preview-box" class="w-12 h-12 rounded-xl bg-rose-50/80 border border-rose-200/80 flex items-center justify-center text-rose-600 text-2xl shrink-0 shadow-2xs transition-all">
-                        @if($step->icon)
-                            @if(str_contains($step->icon, '<'))
-                                {!! $step->icon !!}
-                            @elseif(str_starts_with($step->icon, 'bi ') || str_starts_with($step->icon, 'fa-'))
-                                <i class="{{ $step->icon }}"></i>
-                            @else
-                                <i class="bi bi-{{ $step->icon }}"></i>
-                            @endif
-                        @else
-                            <i id="icon-preview" class="bi bi-person-badge-fill"></i>
-                        @endif
-                    </div>
-                    <div class="flex-1">
-                        <input type="text" name="icon" id="icon" value="{{ old('icon', $step->icon ?? 'bi bi-person-badge-fill') }}" placeholder="bi bi-person-badge-fill or <i class='fa-solid fa-laptop-file'></i>" class="flex h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-800 shadow-xs transition-colors placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:border-transparent font-mono">
-                    </div>
-                </div>
-
-                <!-- Quick Presets -->
-                <div class="space-y-2 pt-1">
-                    <div class="text-xs font-semibold text-slate-600">Quick Presets (Admission Process & School)</div>
-                    <div class="flex flex-wrap gap-2" id="icon-presets">
-                        <button type="button" data-icon="bi bi-person-badge-fill" class="icon-preset-btn border border-slate-200 bg-white px-3 py-1.5 rounded-full text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-2xs">
-                            <i class="bi bi-person-badge-fill text-slate-600"></i>
-                            <span>01. Meet Admission Officer</span>
-                        </button>
-                        <button type="button" data-icon="bi bi-file-earmark-text-fill" class="icon-preset-btn border border-slate-200 bg-white px-3 py-1.5 rounded-full text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-2xs">
-                            <i class="bi bi-file-earmark-text-fill text-slate-600"></i>
-                            <span>02. Procure Application Form</span>
-                        </button>
-                        <button type="button" data-icon="bi bi-person-vcard-fill" class="icon-preset-btn border border-slate-200 bg-white px-3 py-1.5 rounded-full text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-2xs">
-                            <i class="bi bi-person-vcard-fill text-slate-600"></i>
-                            <span>03. Register With Us</span>
-                        </button>
-                        <button type="button" data-icon="bi bi-pencil-square" class="icon-preset-btn border border-slate-200 bg-white px-3 py-1.5 rounded-full text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-2xs">
-                            <i class="bi bi-pencil-square text-slate-600"></i>
-                            <span>04. Admission Test</span>
-                        </button>
-                        <button type="button" data-icon="bi bi-chat-quote-fill" class="icon-preset-btn border border-slate-200 bg-white px-3 py-1.5 rounded-full text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-2xs">
-                            <i class="bi bi-chat-quote-fill text-slate-600"></i>
-                            <span>05. Personal Interview</span>
-                        </button>
-                        <button type="button" data-icon="bi bi-credit-card-2-front-fill" class="icon-preset-btn border border-slate-200 bg-white px-3 py-1.5 rounded-full text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-2xs">
-                            <i class="bi bi-credit-card-2-front-fill text-slate-600"></i>
-                            <span>06. Pay Fee</span>
-                        </button>
-                        <button type="button" data-icon="bi bi-mortarboard-fill" class="icon-preset-btn border border-slate-200 bg-white px-3 py-1.5 rounded-full text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-2xs">
-                            <i class="bi bi-mortarboard-fill text-slate-600"></i>
-                            <span>Academic Enrollment</span>
-                        </button>
-                        <button type="button" data-icon="bi bi-clipboard2-check-fill" class="icon-preset-btn border border-slate-200 bg-white px-3 py-1.5 rounded-full text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-2xs">
-                            <i class="bi bi-clipboard2-check-fill text-slate-600"></i>
-                            <span>Document Verification</span>
-                        </button>
-                        <button type="button" data-icon="bi bi-cash-coin" class="icon-preset-btn border border-slate-200 bg-white px-3 py-1.5 rounded-full text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-2xs">
-                            <i class="bi bi-cash-coin text-slate-600"></i>
-                            <span>Fee Counter</span>
-                        </button>
-                        <button type="button" data-icon="bi bi-buildings-fill" class="icon-preset-btn border border-slate-200 bg-white px-3 py-1.5 rounded-full text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-2xs">
-                            <i class="bi bi-buildings-fill text-slate-600"></i>
-                            <span>Campus Visit</span>
-                        </button>
-                        <button type="button" data-icon="bi bi-trophy-fill" class="icon-preset-btn border border-slate-200 bg-white px-3 py-1.5 rounded-full text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-2xs">
-                            <i class="bi bi-trophy-fill text-slate-600"></i>
-                            <span>Admission Granted</span>
-                        </button>
-                    </div>
-                </div>
-                @error('icon') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                <p class="text-[11px] text-slate-400">Accepted: JPEG, PNG, JPG, WEBP up to 5MB.</p>
             </div>
 
             <!-- Buttons -->
@@ -142,72 +79,4 @@
         </form>
     </div>
 </div>
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const iconInput = document.getElementById('icon');
-    const previewBox = document.getElementById('icon-preview-box');
-    const presetBtns = document.querySelectorAll('.icon-preset-btn');
-
-    function updatePreview(val) {
-        val = (val || '').trim();
-        if (!val) {
-            previewBox.innerHTML = '<i class="bi bi-stars"></i>';
-            return;
-        }
-
-        if (val.startsWith('<')) {
-            previewBox.innerHTML = val;
-            return;
-        }
-
-        let iconClass = val;
-        const aliasMap = {
-            'officer': 'bi bi-person-badge-fill',
-            'form': 'bi bi-file-earmark-text-fill',
-            'register': 'bi bi-person-vcard-fill',
-            'test': 'bi bi-pencil-square',
-            'interview': 'bi bi-chat-quote-fill',
-            'fee': 'bi bi-credit-card-2-front-fill',
-            'trophy': 'bi bi-trophy-fill',
-            'book': 'bi bi-book-half',
-        };
-
-        if (aliasMap[val]) {
-            iconClass = aliasMap[val];
-        } else if (!val.includes(' ') && !val.includes('-')) {
-            iconClass = 'bi bi-' + val;
-        }
-
-        previewBox.innerHTML = '<i class="' + iconClass + '"></i>';
-
-        presetBtns.forEach(btn => {
-            const dataIcon = btn.getAttribute('data-icon');
-            if (dataIcon === val || dataIcon === iconClass) {
-                btn.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-700', 'font-semibold');
-                btn.classList.remove('bg-white', 'text-slate-700');
-            } else {
-                btn.classList.remove('bg-rose-50', 'border-rose-300', 'text-rose-700', 'font-semibold');
-                btn.classList.add('bg-white', 'text-slate-700');
-            }
-        });
-    }
-
-    presetBtns.forEach(btn => {
-        btn.addEventListener('click', function () {
-            const iconVal = this.getAttribute('data-icon');
-            iconInput.value = iconVal;
-            updatePreview(iconVal);
-        });
-    });
-
-    iconInput.addEventListener('input', function () {
-        updatePreview(this.value);
-    });
-
-    if (iconInput.value) {
-        updatePreview(iconInput.value);
-    }
-});
-</script>
 @endsection

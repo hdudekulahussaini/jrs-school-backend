@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\AdmissionStepRequest;
 use App\Models\AdmissionStep;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 class AdmissionStepController extends Controller
 {
@@ -48,7 +50,11 @@ class AdmissionStepController extends Controller
      */
     public function store(AdmissionStepRequest $request)
     {
-        AdmissionStep::create($request->validated());
+        $validated = $request->validated();
+        unset($validated['image'], $validated['remove_image']);
+        $validated['image_path'] = $this->syncImageUpload($request);
+
+        AdmissionStep::create($validated);
 
         flash()->success('Admission process step created successfully.');
 
@@ -79,7 +85,11 @@ class AdmissionStepController extends Controller
     public function update(AdmissionStepRequest $request, $id)
     {
         $step = AdmissionStep::findOrFail($id);
-        $step->update($request->validated());
+        $validated = $request->validated();
+        unset($validated['image'], $validated['remove_image']);
+        $validated['image_path'] = $this->syncImageUpload($request, $step);
+
+        $step->update($validated);
 
         flash()->success('Admission process step updated successfully.');
 
@@ -93,11 +103,57 @@ class AdmissionStepController extends Controller
     public function destroy($id)
     {
         $step = AdmissionStep::findOrFail($id);
+        $this->deleteLocalImage($step->image_path);
         $step->delete();
 
         flash()->success('Admission process step deleted successfully.');
 
         return redirect()->route('admin.admission-steps.index')
             ->with('success', 'Admission process step deleted successfully.');
+    }
+
+    /**
+     * Handle optional image upload or removal for an admission step.
+     */
+    private function syncImageUpload(AdmissionStepRequest $request, ?AdmissionStep $existing = null): ?string
+    {
+        $currentPath = $existing?->image_path;
+
+        if ($request->boolean('remove_image')) {
+            $this->deleteLocalImage($currentPath);
+            $currentPath = null;
+        }
+
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            if ($file && $file->isValid()) {
+                $this->deleteLocalImage($currentPath);
+
+                $uploadDir = public_path('uploads/admission-steps');
+                if (!File::exists($uploadDir)) {
+                    File::makeDirectory($uploadDir, 0755, true);
+                }
+
+                $filename = 'step_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
+                $file->move($uploadDir, $filename);
+
+                return 'uploads/admission-steps/' . $filename;
+            }
+        }
+
+        return $currentPath;
+    }
+
+    /**
+     * Delete a locally stored step image file if it exists on disk.
+     */
+    private function deleteLocalImage(?string $path): void
+    {
+        if (!empty($path) && !Str::startsWith($path, ['http://', 'https://'])) {
+            $fullPath = public_path(ltrim($path, '/'));
+            if (File::exists($fullPath)) {
+                File::delete($fullPath);
+            }
+        }
     }
 }

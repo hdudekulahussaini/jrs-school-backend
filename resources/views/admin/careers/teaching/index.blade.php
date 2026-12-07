@@ -6,13 +6,15 @@
 @section('content')
 <div class="space-y-6">
 
-    <!-- Top Action: Add Button (Aligned Right) -->
-    <div class="flex items-center justify-end">
-        <a href="{{ route('admin.careers-teaching.create') }}" class="inline-flex items-center justify-center rounded-lg text-xs sm:text-sm font-semibold bg-jrs-red hover:bg-red-700 text-white shadow-xs h-9 px-4 py-2 gap-2 transition-colors">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-            <span>New Section Copy</span>
-        </a>
-    </div>
+    <!-- Top Action: Add Button (Hidden when a record already exists) -->
+    @if($totalCount === 0)
+        <div class="flex items-center justify-end">
+            <a href="{{ route('admin.careers-teaching.create') }}" class="inline-flex items-center justify-center rounded-lg text-xs sm:text-sm font-semibold bg-jrs-red hover:bg-red-700 text-white shadow-xs h-9 px-4 py-2 gap-2 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                <span>New Section Copy</span>
+            </a>
+        </div>
+    @endif
 
     <!-- Table of Configurations -->
     <div class="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class AdmissionStep extends Model
 {
@@ -15,12 +16,36 @@ class AdmissionStep extends Model
         'step_number',
         'title',
         'description',
-        'icon',
+        'image_path',
     ];
 
     protected $casts = [
         'step_number' => 'integer',
     ];
+
+    /**
+     * Full URL for the step image, if uploaded.
+     */
+    public function getImageFullUrlAttribute(): ?string
+    {
+        if (empty($this->image_path)) {
+            return null;
+        }
+
+        if (Str::startsWith($this->image_path, ['http://', 'https://'])) {
+            return $this->image_path;
+        }
+
+        return url(ltrim($this->image_path, '/'));
+    }
+
+    /**
+     * Alias accessor for image_url.
+     */
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->image_full_url;
+    }
 
     /**
      * Compute badge number string (e.g. 1 -> "01", 2 -> "02").

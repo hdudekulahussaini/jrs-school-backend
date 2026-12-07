@@ -23,6 +23,7 @@ class PrincipalMessage extends Model
         'profile_badge',
         'name',
         'sub_title',
+        'qualifications',
         'image_path',
         'paragraph',
         'quote',

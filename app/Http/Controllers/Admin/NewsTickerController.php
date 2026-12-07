@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\NewsTicker;
 use App\Http\Requests\NewsTickerRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class NewsTickerController extends Controller
 {
@@ -33,8 +35,11 @@ class NewsTickerController extends Controller
                 if (!Schema::hasColumn('news_tickers', 'link_url')) {
                     $table->string('link_url')->nullable()->after('badge_text');
                 }
+                if (!Schema::hasColumn('news_tickers', 'pdf_path')) {
+                    $table->string('pdf_path')->nullable()->after('link_url');
+                }
                 if (!Schema::hasColumn('news_tickers', 'sort_order')) {
-                    $table->integer('sort_order')->default(0)->after('link_url');
+                    $table->integer('sort_order')->default(0)->after('pdf_path');
                 }
                 if (!Schema::hasColumn('news_tickers', 'is_active')) {
                     $table->boolean('is_active')->default(true)->after('sort_order');
@@ -90,6 +95,9 @@ class NewsTickerController extends Controller
             $validated['sort_order'] = 0;
         }
 
+        unset($validated['pdf_file'], $validated['remove_pdf']);
+        $validated['pdf_path'] = $this->syncUploadedFile($request);
+
         $ticker = NewsTicker::create($validated);
 
         flash()->success('News ticker announcement created successfully.');
@@ -127,6 +135,9 @@ class NewsTickerController extends Controller
             $validated['badge_text'] = 'NEWS';
         }
 
+        unset($validated['pdf_file'], $validated['remove_pdf']);
+        $validated['pdf_path'] = $this->syncUploadedFile($request, $ticker);
+
         $ticker->update($validated);
 
         flash()->success('News ticker announcement updated successfully.');
@@ -160,11 +171,58 @@ class NewsTickerController extends Controller
     public function destroy($id)
     {
         $ticker = NewsTicker::findOrFail($id);
+        $this->deleteLocalFile($ticker->pdf_path);
         $ticker->delete();
 
         flash()->success('News ticker announcement deleted successfully.');
 
         return redirect()->route('admin.tickers.index')
             ->with('success', 'News ticker announcement deleted successfully.');
+    }
+
+    /**
+     * Handle optional file upload or removal for ticker circular/PDF/image.
+     */
+    private function syncUploadedFile(NewsTickerRequest $request, ?NewsTicker $existing = null): ?string
+    {
+        $currentPath = $existing?->pdf_path;
+
+        if ($request->boolean('remove_pdf')) {
+            $this->deleteLocalFile($currentPath);
+            $currentPath = null;
+        }
+
+        if ($request->hasFile('pdf_file')) {
+            $file = $request->file('pdf_file');
+            if ($file && $file->isValid()) {
+                $this->deleteLocalFile($currentPath);
+
+                $uploadDir = public_path('uploads/tickers');
+                if (!File::exists($uploadDir)) {
+                    File::makeDirectory($uploadDir, 0755, true);
+                }
+
+                $baseName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                $filename = 'ticker_' . time() . '_' . Str::random(6) . '_' . Str::slug($baseName) . '.' . $file->getClientOriginalExtension();
+                $file->move($uploadDir, $filename);
+
+                return 'uploads/tickers/' . $filename;
+            }
+        }
+
+        return $currentPath;
+    }
+
+    /**
+     * Delete a locally stored ticker upload if it exists on disk.
+     */
+    private function deleteLocalFile(?string $path): void
+    {
+        if (!empty($path) && !Str::startsWith($path, ['http://', 'https://'])) {
+            $fullPath = public_path(ltrim($path, '/'));
+            if (File::exists($fullPath)) {
+                File::delete($fullPath);
+            }
+        }
     }
 }

@@ -22,10 +22,23 @@ class AdmissionStepRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'step_number' => 'required|integer|min:1|max:20',
-            'title'       => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'icon'        => 'nullable|string|max:5000',
+            'step_number'  => 'required|integer|min:1|max:20',
+            'title'        => 'required|string|max:255',
+            'description'  => 'nullable|string',
+            'image'        => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'remove_image' => 'nullable|boolean',
+        ];
+    }
+
+    /**
+     * Custom validation messages.
+     */
+    public function messages(): array
+    {
+        return [
+            'image.image' => 'The uploaded file must be a valid image.',
+            'image.mimes' => 'Image must be in JPEG, PNG, JPG, or WEBP format.',
+            'image.max'   => 'Image size cannot exceed 5MB.',
         ];
     }
 }

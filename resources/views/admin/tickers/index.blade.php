@@ -37,7 +37,7 @@
                         <th class="h-10 px-4 w-16 text-center">Order</th>
                         <th class="h-10 px-4 w-24">Badge</th>
                         <th class="h-10 px-4 min-w-[240px]">Announcement</th>
-                        <th class="h-10 px-4 w-44">Target URL</th>
+                        <th class="h-10 px-4 w-52">Target URL / File</th>
                         <th class="h-10 px-4 w-28 text-right">Actions</th>
                     </tr>
                 </thead>
@@ -66,13 +66,19 @@
                                 <div class="text-[11px] text-slate-400 mt-0.5">Updated {{ $ticker->updated_at->diffForHumans() }}</div>
                             </td>
 
-                            <!-- URL -->
-                            <td class="p-4 align-middle">
+                            <!-- URL & Uploaded File -->
+                            <td class="p-4 align-middle space-y-1">
                                 @if($ticker->link_url)
-                                    <a href="{{ $ticker->link_url }}" target="_blank" class="text-xs text-slate-600 hover:text-slate-900 underline truncate block max-w-[180px]">
+                                    <a href="{{ $ticker->link_url }}" target="_blank" class="text-xs text-slate-600 hover:text-slate-900 underline truncate block max-w-[200px]">
                                         {{ $ticker->link_url }}
                                     </a>
-                                @else
+                                @endif
+                                @if($ticker->pdf_url)
+                                    <a href="{{ $ticker->pdf_url }}" target="_blank" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition-colors">
+                                        <span>View Uploaded File</span>
+                                    </a>
+                                @endif
+                                @if(!$ticker->link_url && !$ticker->pdf_url)
                                     <span class="text-xs text-slate-400">—</span>
                                 @endif
                             </td>

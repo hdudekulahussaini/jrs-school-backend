@@ -21,7 +21,8 @@ class AdmissionStepApiController extends Controller
                 'step_number' => $step->step_number,
                 'title'       => $step->title,
                 'description' => $step->description,
-                'icon'        => $step->icon,
+                'image_path'  => $step->image_path,
+                'image_url'   => $step->image_full_url,
             ];
         });
 

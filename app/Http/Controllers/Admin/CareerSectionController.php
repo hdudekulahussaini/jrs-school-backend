@@ -60,6 +60,12 @@ class CareerSectionController extends Controller
     {
         $this->ensureTableExists();
 
+        $existing = CareerSection::first();
+        if ($existing) {
+            flash()->warning('A Teaching at JRS section already exists. You can edit or delete the existing entry.');
+            return redirect()->route('admin.careers-teaching.edit', $existing->id);
+        }
+
         return view('admin.careers.teaching.create');
     }
 
@@ -69,6 +75,11 @@ class CareerSectionController extends Controller
     public function store(Request $request)
     {
         $this->ensureTableExists();
+
+        if (CareerSection::count() >= 1) {
+            flash()->warning('Only one Teaching at JRS section is allowed. Please edit or delete the existing entry.');
+            return redirect()->route('admin.careers-teaching.index');
+        }
 
         $validated = $request->validate(CareerSection::validationRules());
         $validated['is_active'] = $request->has('is_active') ? (bool)$request->is_active : true;

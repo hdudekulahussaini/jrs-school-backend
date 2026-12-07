@@ -28,7 +28,7 @@
                 <thead>
                     <tr class="bg-slate-50 border-b border-slate-100 text-slate-500 uppercase font-semibold text-[11px] tracking-wider">
                         <th class="py-3 px-4 w-16 text-center">Step</th>
-                        <th class="py-3 px-4 w-24 text-center">Badge Icon</th>
+                        <th class="py-3 px-4 w-24 text-center">Image</th>
                         <th class="py-3 px-4 min-w-[200px]">Step Title</th>
                         <th class="py-3 px-4">Description</th>
                         <th class="py-3 px-4 w-24 text-right">Actions</th>
@@ -43,18 +43,12 @@
                                 </span>
                             </td>
                             <td class="py-3.5 px-4 text-center">
-                                @if($step->icon)
-                                    <div class="inline-flex items-center justify-center w-9 h-9 rounded-lg {{ $step->accent_color === 'navy' ? 'bg-sky-50 text-jrs-navy border-sky-200' : 'bg-red-50 text-jrs-red border-red-200' }} border text-lg shadow-2xs">
-                                        @if(str_contains($step->icon, '<'))
-                                            {!! $step->icon !!}
-                                        @elseif(str_starts_with($step->icon, 'bi ') || str_starts_with($step->icon, 'fa-'))
-                                            <i class="{{ $step->icon }}"></i>
-                                        @else
-                                            <i class="bi bi-{{ $step->icon }}"></i>
-                                        @endif
+                                @if($step->image_full_url)
+                                    <div class="w-12 h-12 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 mx-auto shadow-2xs">
+                                        <img src="{{ $step->image_full_url }}" alt="{{ $step->title }}" class="w-full h-full object-cover">
                                     </div>
                                 @else
-                                    <span class="text-slate-400 text-[11px] italic">No icon</span>
+                                    <span class="text-slate-400 text-[11px] italic">No image</span>
                                 @endif
                             </td>
                             <td class="py-3.5 px-4 font-bold text-slate-800">

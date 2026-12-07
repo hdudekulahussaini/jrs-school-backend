@@ -96,6 +96,12 @@
                         <label for="sub_title" class="block text-xs font-semibold text-slate-600 mb-1">Designation / Subtitle</label>
                         <input type="text" name="sub_title" id="sub_title" value="{{ old('sub_title', 'Principal, JRS International School') }}" class="w-full px-3 py-1.5 rounded-lg text-xs border border-slate-200 bg-white" placeholder="e.g. Principal, JRS International School">
                     </div>
+
+                    <div class="sm:col-span-2 lg:col-span-4">
+                        <label for="qualifications" class="block text-xs font-semibold text-slate-600 mb-1">Qualifications</label>
+                        <input type="text" name="qualifications" id="qualifications" value="{{ old('qualifications') }}" class="w-full px-3 py-1.5 rounded-lg text-xs border border-slate-200 bg-white" placeholder="e.g. M.A., M.Ed., Ph.D.">
+                        @error('qualifications') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
                 </div>
             </div>
         </div>
@@ -202,3 +208,4 @@
     </form>
 </div>
 @endsection
+

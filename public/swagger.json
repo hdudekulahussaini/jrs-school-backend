@@ -33,11 +33,33 @@
                         "type": "string",
                         "example": "★ Admissions Open for Academic Year 2027–2028 (Nursery to Grade XII) — Enroll Today!"
                     },
+                    "badge_text": {
+                        "type": "string",
+                        "example": "NEWS"
+                    },
+                    "link_url": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "https://jrs-school.vercel.app/admissions"
+                    },
+                    "pdf_path": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "uploads/tickers/ticker_notice.pdf"
+                    },
                     "pdf_url": {
                         "type": "string",
                         "format": "uri",
                         "nullable": true,
-                        "example": null
+                        "example": "https://api.jrsinternationalschooluppal.com/uploads/tickers/ticker_notice.pdf"
+                    },
+                    "sort_order": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "example": true
                     }
                 }
             },
@@ -699,10 +721,10 @@
                     "News Ticker (Frontend)"
                 ],
                 "summary": "Get active marquee ticker announcements for React site",
-                "description": "Returns all unique announcements in insertion order for the homepage marquee. Each item contains announcement text and an optional PDF URL; render the announcement as plain text without linking or previewing the PDF.",
+                "description": "Returns all active announcements ordered by sort_order for the homepage marquee. Each item includes badge_text, link_url (automatically falling back to pdf_url when a file is uploaded without a separate web link), pdf_path, and pdf_url.",
                 "responses": {
                     "200": {
-                        "description": "All announcements, or an empty list when none exist.",
+                        "description": "Active news ticker announcements retrieved successfully.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -710,37 +732,27 @@
                                 },
                                 "example": {
                                     "success": true,
-                                    "count": 6,
+                                    "count": 2,
                                     "data": [
                                         {
                                             "id": 1,
                                             "title": "★ Admissions Open for Academic Year 2027–2028 (Nursery to Grade XII) — Enroll Today!",
-                                            "pdf_url": null
+                                            "badge_text": "ADMISSIONS",
+                                            "link_url": "https://jrs-school.vercel.app/admissions",
+                                            "pdf_path": "uploads/tickers/ticker_notice.pdf",
+                                            "pdf_url": "https://api.jrsinternationalschooluppal.com/uploads/tickers/ticker_notice.pdf",
+                                            "sort_order": 1,
+                                            "is_active": true
                                         },
                                         {
                                             "id": 2,
-                                            "title": "★ Admissions Open for 11th & 12th Standard Also — Enroll Today!",
-                                            "pdf_url": null
-                                        },
-                                        {
-                                            "id": 3,
-                                            "title": "★ CBSE Curriculum with State-of-the-Art STEM, Robotics & AI Labs",
-                                            "pdf_url": null
-                                        },
-                                        {
-                                            "id": 4,
-                                            "title": "★ Download Official School Prospectus & Admission Guidelines (PDF)",
-                                            "pdf_url": null
-                                        },
-                                        {
-                                            "id": 5,
-                                            "title": "★ Campus Tours & Personalized Counseling Sessions Available at Narapally Campus",
-                                            "pdf_url": null
-                                        },
-                                        {
-                                            "id": 6,
-                                            "title": "★ Admissions Helpline: +91 92814 09674, +91 92814 09672 | Email: Jrsinternationalschool6@gmail.com",
-                                            "pdf_url": null
+                                            "title": "★ Download Official Admission Circular (PDF)",
+                                            "badge_text": "NOTICE",
+                                            "link_url": "https://api.jrsinternationalschooluppal.com/uploads/tickers/circular.pdf",
+                                            "pdf_path": "uploads/tickers/circular.pdf",
+                                            "pdf_url": "https://api.jrsinternationalschooluppal.com/uploads/tickers/circular.pdf",
+                                            "sort_order": 2,
+                                            "is_active": true
                                         }
                                     ]
                                 }
@@ -3217,7 +3229,9 @@
                                         "profile_badge": "LEADERSHIP DESK",
                                         "name": "Principal Of JRS",
                                         "sub_title": "Principal & Head of School",
+                                        "qualifications": "M.A., M.Ed., Ph.D.",
                                         "image_path": "uploads/principal/principal.jpg",
+                                        "image_url": "https://api.jrsinternationalschooluppal.com/uploads/principal/principal.jpg",
                                         "paragraph": "Welcome to JRS International School. Our educational paradigm integrates rigorous academic inquiry with ethical and emotional growth.",
                                         "quote": "“Every child possesses a spark of genius; our sacred duty is to ignite it.”",
                                         "signoff_note": "WITH WARM REGARDS & COMMITMENT,",
@@ -4121,8 +4135,8 @@
                 "tags": [
                     "Admissions (Frontend)"
                 ],
-                "summary": "Get Admission Process Steps (6 Steps) for React site",
-                "description": "Returns section heading and all 6 sequential admission process cards (Meet Admission Officer, Procure Application Form, Register With Us, Appear For Admission Test, Personal Interview, Pay Fee) for the admissions page.",
+                "summary": "Get Admission Process Steps for React site",
+                "description": "Returns sequential admission process steps ordered by step_number, including step image URL.",
                 "responses": {
                     "200": {
                         "description": "Successful response with admission process steps",
@@ -4137,7 +4151,8 @@
                                             "step_number": 1,
                                             "title": "Submit Online Enquiry",
                                             "description": "Fill the preliminary application form online or visit the campus admission desk.",
-                                            "icon": "form-pencil"
+                                            "image_path": "uploads/admission-steps/step_1.jpg",
+                                            "image_url": "https://api.jrsinternationalschooluppal.com/uploads/admission-steps/step_1.jpg"
                                         }
                                     ]
                                 },
@@ -4147,44 +4162,47 @@
                                         "success": {
                                             "type": "boolean"
                                         },
-                                        "section": {
-                                            "type": "object",
-                                            "properties": {
-                                                "eyebrow": {
-                                                    "type": "string"
-                                                },
-                                                "title": {
-                                                    "type": "string"
-                                                },
-                                                "title_prefix": {
-                                                    "type": "string"
-                                                },
-                                                "title_highlight": {
-                                                    "type": "string"
-                                                },
-                                                "description": {
-                                                    "type": "string"
-                                                }
-                                            },
-                                            "required": [
-                                                "eyebrow",
-                                                "title",
-                                                "title_prefix",
-                                                "title_highlight",
-                                                "description"
-                                            ]
-                                        },
                                         "count": {
                                             "type": "integer"
                                         },
                                         "data": {
                                             "type": "array",
-                                            "items": []
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "step_number": {
+                                                        "type": "integer"
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    },
+                                                    "description": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    },
+                                                    "image_path": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    },
+                                                    "image_url": {
+                                                        "type": "string",
+                                                        "format": "uri",
+                                                        "nullable": true
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "step_number",
+                                                    "title"
+                                                ]
+                                            }
                                         }
                                     },
                                     "required": [
                                         "success",
-                                        "section",
                                         "count",
                                         "data"
                                     ]

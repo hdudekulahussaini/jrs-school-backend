@@ -98,9 +98,10 @@ Route::get('/why-choose', [WhyChooseApiController::class, 'index']);
 // Parent Teacher Association (PTA)
 Route::get('/pta-members', [PtaMemberApiController::class, 'index']);
 
-// Gallery Page Endpoints (Albums & Media for React Frontend)
-Route::get('/gallery-albums', [GalleryApiController::class, 'getAlbums']);
-Route::get('/gallery-items', [GalleryApiController::class, 'getItems']);
+// Gallery Page Endpoints (Separate Read-Only APIs for Photo Gallery, Video Gallery, 360 Campus)
+Route::get('/photo-gallery', [GalleryApiController::class, 'getPhotoGallery']);
+Route::get('/video-gallery', [GalleryApiController::class, 'getVideoGallery']);
+Route::get('/360-campus', [GalleryApiController::class, 'get360Campus']);
 
 // News & Media Endpoints (Press Coverage & Achievements for React Frontend)
 Route::get('/news-media', [NewsMediaApiController::class, 'getItems']);

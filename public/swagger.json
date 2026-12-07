@@ -3412,57 +3412,29 @@
                 }
             }
         },
-        "/gallery-albums": {
+        "/photo-gallery": {
             "get": {
                 "tags": [
                     "Gallery Page (Frontend)"
                 ],
-                "summary": "Get list of active gallery albums",
+                "summary": "Get all active Photo Gallery images",
                 "responses": {
                     "200": {
-                        "description": "Active albums list",
+                        "description": "Photo gallery items retrieved successfully",
                         "content": {
                             "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "message": {
-                                            "type": "string"
-                                        },
-                                        "count": {
-                                            "type": "integer"
-                                        },
-                                        "data": {
-                                            "type": "array",
-                                            "items": []
-                                        }
-                                    },
-                                    "required": [
-                                        "success",
-                                        "message",
-                                        "count",
-                                        "data"
-                                    ]
-                                },
                                 "example": {
                                     "success": true,
-                                    "message": "Gallery albums retrieved successfully",
+                                    "message": "Photo gallery retrieved successfully",
                                     "count": 1,
                                     "data": [
                                         {
                                             "id": 1,
-                                            "slug": "annual-sports-day-2026",
-                                            "badge": "ANNUAL EVENT",
-                                            "title": "Annual Sports Day 2026",
-                                            "highlight_text": "Sports & Athletics",
-                                            "description": "A vibrant celebration of athletics, sportsmanship, and student energy.",
-                                            "media_type": "image",
-                                            "cover_image": "uploads/gallery/sports_day_cover.jpg",
-                                            "sort_order": 1,
-                                            "is_active": true
+                                            "gallery_album_id": 1,
+                                            "caption": "Annual Day Celebration",
+                                            "image_path": "/uploads/gallery/items/annual_day.jpg",
+                                            "image_url": "http://jrs-school.test/uploads/gallery/items/annual_day.jpg",
+                                            "sort_order": 1
                                         }
                                     ]
                                 }
@@ -3472,64 +3444,72 @@
                 }
             }
         },
-        "/gallery-items": {
+        "/video-gallery": {
             "get": {
                 "tags": [
                     "Gallery Page (Frontend)"
                 ],
-                "summary": "Get gallery photo/video items (filterable by ?album_id=)",
-                "parameters": [
-                    {
-                        "name": "album_id",
-                        "in": "query",
-                        "required": false,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
+                "summary": "Get all active Video Gallery videos",
                 "responses": {
                     "200": {
-                        "description": "Gallery items list",
+                        "description": "Video gallery items retrieved successfully",
                         "content": {
                             "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "message": {
-                                            "type": "string"
-                                        },
-                                        "count": {
-                                            "type": "integer"
-                                        },
-                                        "data": {
-                                            "type": "array",
-                                            "items": []
-                                        }
-                                    },
-                                    "required": [
-                                        "success",
-                                        "message",
-                                        "count",
-                                        "data"
-                                    ]
-                                },
                                 "example": {
                                     "success": true,
-                                    "message": "Gallery items retrieved successfully",
+                                    "message": "Video gallery retrieved successfully",
                                     "count": 1,
                                     "data": [
                                         {
-                                            "id": 1,
-                                            "gallery_album_id": 1,
-                                            "caption": "100m Sprint Final",
-                                            "image_path": "uploads/gallery/items/sprint.jpg",
-                                            "video_url": null,
-                                            "sort_order": 1,
-                                            "is_active": true
+                                            "id": 5,
+                                            "gallery_album_id": 2,
+                                            "caption": "Campus Tour Video",
+                                            "video_url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                                            "video_full_url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                                            "is_external_video": true,
+                                            "youtube_embed_url": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+                                            "thumbnail_url": null,
+                                            "sort_order": 1
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/360-campus": {
+            "get": {
+                "tags": [
+                    "Gallery Page (Frontend)"
+                ],
+                "summary": "Get all active 360 Deg Campus virtual tour photos",
+                "responses": {
+                    "200": {
+                        "description": "360 campus gallery items retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "example": {
+                                    "success": true,
+                                    "message": "360 campus gallery retrieved successfully",
+                                    "album": {
+                                        "id": 3,
+                                        "slug": "360-degree-campus",
+                                        "badge": "360 DEGREE VIRTUAL TOUR",
+                                        "title": "360 Deg Campus",
+                                        "highlight_text": "360° Campus",
+                                        "description": "Take an immersive 360-degree virtual tour of our classrooms, labs, playgrounds, and amenities."
+                                    },
+                                    "count": 1,
+                                    "data": [
+                                        {
+                                            "id": 10,
+                                            "gallery_album_id": 3,
+                                            "caption": "Main Campus Courtyard",
+                                            "image_path": "/uploads/gallery/360/courtyard.jpg",
+                                            "image_url": "http://jrs-school.test/uploads/gallery/360/courtyard.jpg",
+                                            "sort_order": 1
                                         }
                                     ]
                                 }

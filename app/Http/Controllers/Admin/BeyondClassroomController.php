@@ -67,19 +67,10 @@ class BeyondClassroomController extends Controller
         $validated['color'] = $request->filled('color') ? $request->input('color') : '#15803d';
         $validated['icon'] = $request->filled('icon') ? $request->input('icon') : 'bi bi-trophy-fill';
 
-        // Handle Image Upload
-        if ($request->hasFile('image')) {
-            $file = $request->file('image');
-            $uploadDir = public_path('uploads/beyond');
-            if (!File::exists($uploadDir)) {
-                File::makeDirectory($uploadDir, 0755, true);
-            }
-            $filename = 'beyond_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
-            $file->move($uploadDir, $filename);
-            $validated['image_path'] = 'uploads/beyond/' . $filename;
-        } elseif (!empty($validated['image_url'])) {
-            $validated['image_path'] = $validated['image_url'];
-        }
+        unset($validated['image'], $validated['image_url'], $validated['remove_image'], $validated['video_file'], $validated['remove_video']);
+
+        $validated['image_path'] = $this->syncImage($request, $validated['image_path'] ?? null);
+        $validated['video_url'] = $this->syncVideo($request);
 
         BeyondClassroom::create($validated);
 
@@ -124,36 +115,10 @@ class BeyondClassroomController extends Controller
         $validated['color'] = $request->filled('color') ? $request->input('color') : $activity->color;
         $validated['icon'] = $request->filled('icon') ? $request->input('icon') : $activity->icon;
 
-        // Handle Image Replacement
-        if ($request->hasFile('image')) {
-            $file = $request->file('image');
-            $uploadDir = public_path('uploads/beyond');
-            if (!File::exists($uploadDir)) {
-                File::makeDirectory($uploadDir, 0755, true);
-            }
-            $filename = 'beyond_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
-            $file->move($uploadDir, $filename);
+        unset($validated['image'], $validated['image_url'], $validated['remove_image'], $validated['video_file'], $validated['remove_video']);
 
-            // Clean up old uploaded file if local
-            if ($activity->image_path && str_starts_with($activity->image_path, 'uploads/beyond/')) {
-                $oldPath = public_path($activity->image_path);
-                if (File::exists($oldPath)) {
-                    File::delete($oldPath);
-                }
-            }
-
-            $validated['image_path'] = 'uploads/beyond/' . $filename;
-        } elseif (!empty($validated['image_url'])) {
-            $validated['image_path'] = $validated['image_url'];
-        } elseif ($request->has('remove_image')) {
-            if ($activity->image_path && str_starts_with($activity->image_path, 'uploads/beyond/')) {
-                $oldPath = public_path($activity->image_path);
-                if (File::exists($oldPath)) {
-                    File::delete($oldPath);
-                }
-            }
-            $validated['image_path'] = null;
-        }
+        $validated['image_path'] = $this->syncImage($request, $activity->image_path);
+        $validated['video_url'] = $this->syncVideo($request, $activity->video_url);
 
         $activity->update($validated);
 
@@ -197,12 +162,8 @@ class BeyondClassroomController extends Controller
     {
         $activity = BeyondClassroom::findOrFail($id);
 
-        if ($activity->image_path && str_starts_with($activity->image_path, 'uploads/beyond/')) {
-            $oldPath = public_path($activity->image_path);
-            if (File::exists($oldPath)) {
-                File::delete($oldPath);
-            }
-        }
+        $this->deleteLocalAsset($activity->image_path);
+        $this->deleteLocalAsset($activity->video_url);
 
         $activity->delete();
 
@@ -210,5 +171,94 @@ class BeyondClassroomController extends Controller
 
         return redirect()->route('admin.beyond-classrooms.index')
             ->with('success', 'Beyond Classroom activity deleted successfully.');
+    }
+
+    /**
+     * Handle image upload, URL fallback, or removal.
+     */
+    private function syncImage(BeyondClassroomRequest $request, ?string $currentPath = null): ?string
+    {
+        if ($request->boolean('remove_image')) {
+            $this->deleteLocalAsset($currentPath);
+            $currentPath = null;
+        }
+
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            if ($file && $file->isValid()) {
+                $this->deleteLocalAsset($currentPath);
+
+                $uploadDir = public_path('uploads/beyond');
+                if (!File::exists($uploadDir)) {
+                    File::makeDirectory($uploadDir, 0755, true);
+                }
+
+                $filename = 'beyond_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
+                $file->move($uploadDir, $filename);
+
+                return 'uploads/beyond/' . $filename;
+            }
+        } elseif ($request->filled('image_url')) {
+            $this->deleteLocalAsset($currentPath);
+            return trim((string) $request->input('image_url'));
+        }
+
+        return $currentPath;
+    }
+
+    /**
+     * Handle video file upload, YouTube/external URL, or removal.
+     */
+    private function syncVideo(BeyondClassroomRequest $request, ?string $currentPath = null): ?string
+    {
+        if ($request->boolean('remove_video')) {
+            $this->deleteLocalAsset($currentPath);
+            $currentPath = null;
+        }
+
+        if ($request->hasFile('video_file')) {
+            $file = $request->file('video_file');
+            if ($file && $file->isValid()) {
+                $this->deleteLocalAsset($currentPath);
+
+                $uploadDir = public_path('uploads/beyond/videos');
+                if (!File::exists($uploadDir)) {
+                    File::makeDirectory($uploadDir, 0755, true);
+                }
+
+                $filename = 'beyond_vid_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
+                $file->move($uploadDir, $filename);
+
+                return 'uploads/beyond/videos/' . $filename;
+            }
+        } elseif ($request->exists('video_url')) {
+            $url = trim((string) $request->input('video_url', ''));
+            if ($url !== '') {
+                if ($url !== $currentPath) {
+                    $this->deleteLocalAsset($currentPath);
+                }
+                return $url;
+            }
+
+            // Clearing the URL input clears external URLs while keeping uploaded files unless remove_video is checked.
+            if ($currentPath && Str::startsWith($currentPath, ['http://', 'https://'])) {
+                return null;
+            }
+        }
+
+        return $currentPath;
+    }
+
+    /**
+     * Delete a locally uploaded Beyond Classroom asset if present on disk.
+     */
+    private function deleteLocalAsset(?string $path): void
+    {
+        if (!empty($path) && Str::startsWith(ltrim($path, '/'), 'uploads/beyond/')) {
+            $fullPath = public_path(ltrim($path, '/'));
+            if (File::exists($fullPath)) {
+                File::delete($fullPath);
+            }
+        }
     }
 }

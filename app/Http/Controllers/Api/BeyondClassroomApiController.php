@@ -21,6 +21,7 @@ class BeyondClassroomApiController extends Controller
             'category',
             'icon',
             'image_path',
+            'video_url',
             'sort_order',
             'is_active',
             'created_at',
@@ -29,7 +30,26 @@ class BeyondClassroomApiController extends Controller
         ->where('is_active', true)
         ->orderBy('sort_order', 'asc')
         ->orderBy('id', 'asc')
-        ->get();
+        ->get()
+        ->map(function (BeyondClassroom $activity) {
+            return [
+                'id' => $activity->id,
+                'title' => $activity->title,
+                'category' => $activity->category,
+                'icon' => $activity->icon,
+                'image_path' => $activity->image_path,
+                'image_url' => $activity->image_full_url,
+                'video_url' => $activity->video_url,
+                'video_full_url' => $activity->video_full_url,
+                'is_external_video' => $activity->is_external_video,
+                'youtube_embed_url' => $activity->youtube_embed_url,
+                'sort_order' => $activity->sort_order,
+                'is_active' => $activity->is_active,
+                'created_at' => $activity->created_at,
+                'updated_at' => $activity->updated_at,
+            ];
+        })
+        ->values();
 
         return response()->json([
             'success' => true,
@@ -37,7 +57,7 @@ class BeyondClassroomApiController extends Controller
             'count' => $activities->count(),
             'total' => $activities->count(),
             'data' => $activities
-        ], 200);
+        ], 200, [], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
     }
 
     /**

@@ -127,8 +127,13 @@
                             </td>
 
                             <!-- Normal Text / Title -->
-                            <td class="p-4 align-middle">
+                            <td class="p-4 align-middle space-y-1">
                                 <div class="font-bold text-sm text-jrs-navy">{{ $activity->title }}</div>
+                                @if($activity->video_full_url)
+                                    <a href="{{ $activity->video_full_url }}" target="_blank" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors">
+                                        <span>{{ $activity->youtube_embed_url ? 'YouTube Video' : 'Video Attached' }}</span>
+                                    </a>
+                                @endif
                             </td>
 
                             <!-- Status Toggle -->

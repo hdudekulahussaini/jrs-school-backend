@@ -33,11 +33,33 @@
                         "type": "string",
                         "example": "★ Admissions Open for Academic Year 2027–2028 (Nursery to Grade XII) — Enroll Today!"
                     },
+                    "badge_text": {
+                        "type": "string",
+                        "example": "NEWS"
+                    },
+                    "link_url": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "https://jrs-school.vercel.app/admissions"
+                    },
+                    "pdf_path": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "uploads/tickers/ticker_notice.pdf"
+                    },
                     "pdf_url": {
                         "type": "string",
                         "format": "uri",
                         "nullable": true,
-                        "example": null
+                        "example": "https://api.jrsinternationalschooluppal.com/uploads/tickers/ticker_notice.pdf"
+                    },
+                    "sort_order": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "example": true
                     }
                 }
             },
@@ -699,10 +721,10 @@
                     "News Ticker (Frontend)"
                 ],
                 "summary": "Get active marquee ticker announcements for React site",
-                "description": "Returns all unique announcements in insertion order for the homepage marquee. Each item contains announcement text and an optional PDF URL; render the announcement as plain text without linking or previewing the PDF.",
+                "description": "Returns all active announcements ordered by sort_order for the homepage marquee. Each item includes badge_text, link_url (automatically falling back to pdf_url when a file is uploaded without a separate web link), pdf_path, and pdf_url.",
                 "responses": {
                     "200": {
-                        "description": "All announcements, or an empty list when none exist.",
+                        "description": "Active news ticker announcements retrieved successfully.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -710,37 +732,27 @@
                                 },
                                 "example": {
                                     "success": true,
-                                    "count": 6,
+                                    "count": 2,
                                     "data": [
                                         {
                                             "id": 1,
                                             "title": "★ Admissions Open for Academic Year 2027–2028 (Nursery to Grade XII) — Enroll Today!",
-                                            "pdf_url": null
+                                            "badge_text": "ADMISSIONS",
+                                            "link_url": "https://jrs-school.vercel.app/admissions",
+                                            "pdf_path": "uploads/tickers/ticker_notice.pdf",
+                                            "pdf_url": "https://api.jrsinternationalschooluppal.com/uploads/tickers/ticker_notice.pdf",
+                                            "sort_order": 1,
+                                            "is_active": true
                                         },
                                         {
                                             "id": 2,
-                                            "title": "★ Admissions Open for 11th & 12th Standard Also — Enroll Today!",
-                                            "pdf_url": null
-                                        },
-                                        {
-                                            "id": 3,
-                                            "title": "★ CBSE Curriculum with State-of-the-Art STEM, Robotics & AI Labs",
-                                            "pdf_url": null
-                                        },
-                                        {
-                                            "id": 4,
-                                            "title": "★ Download Official School Prospectus & Admission Guidelines (PDF)",
-                                            "pdf_url": null
-                                        },
-                                        {
-                                            "id": 5,
-                                            "title": "★ Campus Tours & Personalized Counseling Sessions Available at Narapally Campus",
-                                            "pdf_url": null
-                                        },
-                                        {
-                                            "id": 6,
-                                            "title": "★ Admissions Helpline: +91 92814 09674, +91 92814 09672 | Email: Jrsinternationalschool6@gmail.com",
-                                            "pdf_url": null
+                                            "title": "★ Download Official Admission Circular (PDF)",
+                                            "badge_text": "NOTICE",
+                                            "link_url": "https://api.jrsinternationalschooluppal.com/uploads/tickers/circular.pdf",
+                                            "pdf_path": "uploads/tickers/circular.pdf",
+                                            "pdf_url": "https://api.jrsinternationalschooluppal.com/uploads/tickers/circular.pdf",
+                                            "sort_order": 2,
+                                            "is_active": true
                                         }
                                     ]
                                 }
@@ -1406,6 +1418,28 @@
                                                         "type": "string",
                                                         "nullable": true
                                                     },
+                                                    "image_url": {
+                                                        "type": "string",
+                                                        "format": "uri",
+                                                        "nullable": true
+                                                    },
+                                                    "video_url": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    },
+                                                    "video_full_url": {
+                                                        "type": "string",
+                                                        "format": "uri",
+                                                        "nullable": true
+                                                    },
+                                                    "is_external_video": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "youtube_embed_url": {
+                                                        "type": "string",
+                                                        "format": "uri",
+                                                        "nullable": true
+                                                    },
                                                     "sort_order": {
                                                         "type": "integer"
                                                     },
@@ -1996,6 +2030,11 @@
                                             "category": "Creative Expression",
                                             "icon": "palette",
                                             "image_path": "/images/journey/butterflies-programme.jpg",
+                                            "image_url": "https://api.jrsinternationalschooluppal.com/images/journey/butterflies-programme.jpg",
+                                            "video_url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                                            "video_full_url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                                            "is_external_video": true,
+                                            "youtube_embed_url": "https://www.youtube.com/embed/dQw4w9WgXcQ",
                                             "sort_order": 1,
                                             "is_active": true,
                                             "created_at": "2026-11-09T06:59:52.000000Z",
@@ -2039,6 +2078,28 @@
                                                     },
                                                     "image_path": {
                                                         "type": "string",
+                                                        "nullable": true
+                                                    },
+                                                    "image_url": {
+                                                        "type": "string",
+                                                        "format": "uri",
+                                                        "nullable": true
+                                                    },
+                                                    "video_url": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    },
+                                                    "video_full_url": {
+                                                        "type": "string",
+                                                        "format": "uri",
+                                                        "nullable": true
+                                                    },
+                                                    "is_external_video": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "youtube_embed_url": {
+                                                        "type": "string",
+                                                        "format": "uri",
                                                         "nullable": true
                                                     },
                                                     "sort_order": {
@@ -2103,6 +2164,12 @@
                                             "badge_month": "JAN",
                                             "description": "Patriotic march-past, cultural performances, and flag hoisting ceremony.",
                                             "image_path": "uploads/events/event_1.jpg",
+                                            "event_tab_id": 1,
+                                            "linked_tab": {
+                                                "id": 1,
+                                                "name": "Sports Events",
+                                                "slug": "sports-events"
+                                            },
                                             "sort_order": 1,
                                             "is_active": true,
                                             "created_at": "2026-11-05T07:46:24.000000Z",
@@ -2157,6 +2224,29 @@
                                                         "type": "string",
                                                         "example": "uploads/events/event_1.jpg",
                                                         "nullable": true
+                                                    },
+                                                    "event_tab_id": {
+                                                        "type": "integer",
+                                                        "example": 1,
+                                                        "nullable": true
+                                                    },
+                                                    "linked_tab": {
+                                                        "type": "object",
+                                                        "nullable": true,
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "name": {
+                                                                "type": "string",
+                                                                "example": "Sports Events"
+                                                            },
+                                                            "slug": {
+                                                                "type": "string",
+                                                                "example": "sports-events"
+                                                            }
+                                                        }
                                                     },
                                                     "sort_order": {
                                                         "type": "integer",
@@ -3188,7 +3278,9 @@
                                         "profile_badge": "LEADERSHIP DESK",
                                         "name": "Principal Of JRS",
                                         "sub_title": "Principal & Head of School",
+                                        "qualifications": "M.A., M.Ed., Ph.D.",
                                         "image_path": "uploads/principal/principal.jpg",
+                                        "image_url": "https://api.jrsinternationalschooluppal.com/uploads/principal/principal.jpg",
                                         "paragraph": "Welcome to JRS International School. Our educational paradigm integrates rigorous academic inquiry with ethical and emotional growth.",
                                         "quote": "“Every child possesses a spark of genius; our sacred duty is to ignite it.”",
                                         "signoff_note": "WITH WARM REGARDS & COMMITMENT,",
@@ -3383,57 +3475,29 @@
                 }
             }
         },
-        "/gallery-albums": {
+        "/photo-gallery": {
             "get": {
                 "tags": [
                     "Gallery Page (Frontend)"
                 ],
-                "summary": "Get list of active gallery albums",
+                "summary": "Get all active Photo Gallery images",
                 "responses": {
                     "200": {
-                        "description": "Active albums list",
+                        "description": "Photo gallery items retrieved successfully",
                         "content": {
                             "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "message": {
-                                            "type": "string"
-                                        },
-                                        "count": {
-                                            "type": "integer"
-                                        },
-                                        "data": {
-                                            "type": "array",
-                                            "items": []
-                                        }
-                                    },
-                                    "required": [
-                                        "success",
-                                        "message",
-                                        "count",
-                                        "data"
-                                    ]
-                                },
                                 "example": {
                                     "success": true,
-                                    "message": "Gallery albums retrieved successfully",
+                                    "message": "Photo gallery retrieved successfully",
                                     "count": 1,
                                     "data": [
                                         {
                                             "id": 1,
-                                            "slug": "annual-sports-day-2026",
-                                            "badge": "ANNUAL EVENT",
-                                            "title": "Annual Sports Day 2026",
-                                            "highlight_text": "Sports & Athletics",
-                                            "description": "A vibrant celebration of athletics, sportsmanship, and student energy.",
-                                            "media_type": "image",
-                                            "cover_image": "uploads/gallery/sports_day_cover.jpg",
-                                            "sort_order": 1,
-                                            "is_active": true
+                                            "gallery_album_id": 1,
+                                            "caption": "Annual Day Celebration",
+                                            "image_path": "/uploads/gallery/items/annual_day.jpg",
+                                            "image_url": "http://jrs-school.test/uploads/gallery/items/annual_day.jpg",
+                                            "sort_order": 1
                                         }
                                     ]
                                 }
@@ -3443,64 +3507,72 @@
                 }
             }
         },
-        "/gallery-items": {
+        "/video-gallery": {
             "get": {
                 "tags": [
                     "Gallery Page (Frontend)"
                 ],
-                "summary": "Get gallery photo/video items (filterable by ?album_id=)",
-                "parameters": [
-                    {
-                        "name": "album_id",
-                        "in": "query",
-                        "required": false,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
+                "summary": "Get all active Video Gallery videos",
                 "responses": {
                     "200": {
-                        "description": "Gallery items list",
+                        "description": "Video gallery items retrieved successfully",
                         "content": {
                             "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "message": {
-                                            "type": "string"
-                                        },
-                                        "count": {
-                                            "type": "integer"
-                                        },
-                                        "data": {
-                                            "type": "array",
-                                            "items": []
-                                        }
-                                    },
-                                    "required": [
-                                        "success",
-                                        "message",
-                                        "count",
-                                        "data"
-                                    ]
-                                },
                                 "example": {
                                     "success": true,
-                                    "message": "Gallery items retrieved successfully",
+                                    "message": "Video gallery retrieved successfully",
                                     "count": 1,
                                     "data": [
                                         {
-                                            "id": 1,
-                                            "gallery_album_id": 1,
-                                            "caption": "100m Sprint Final",
-                                            "image_path": "uploads/gallery/items/sprint.jpg",
-                                            "video_url": null,
-                                            "sort_order": 1,
-                                            "is_active": true
+                                            "id": 5,
+                                            "gallery_album_id": 2,
+                                            "caption": "Campus Tour Video",
+                                            "video_url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                                            "video_full_url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                                            "is_external_video": true,
+                                            "youtube_embed_url": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+                                            "thumbnail_url": null,
+                                            "sort_order": 1
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/360-campus": {
+            "get": {
+                "tags": [
+                    "Gallery Page (Frontend)"
+                ],
+                "summary": "Get all active 360 Deg Campus virtual tour photos",
+                "responses": {
+                    "200": {
+                        "description": "360 campus gallery items retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "example": {
+                                    "success": true,
+                                    "message": "360 campus gallery retrieved successfully",
+                                    "album": {
+                                        "id": 3,
+                                        "slug": "360-degree-campus",
+                                        "badge": "360 DEGREE VIRTUAL TOUR",
+                                        "title": "360 Deg Campus",
+                                        "highlight_text": "360° Campus",
+                                        "description": "Take an immersive 360-degree virtual tour of our classrooms, labs, playgrounds, and amenities."
+                                    },
+                                    "count": 1,
+                                    "data": [
+                                        {
+                                            "id": 10,
+                                            "gallery_album_id": 3,
+                                            "caption": "Main Campus Courtyard",
+                                            "image_path": "/uploads/gallery/360/courtyard.jpg",
+                                            "image_url": "http://jrs-school.test/uploads/gallery/360/courtyard.jpg",
+                                            "sort_order": 1
                                         }
                                     ]
                                 }
@@ -4112,8 +4184,8 @@
                 "tags": [
                     "Admissions (Frontend)"
                 ],
-                "summary": "Get Admission Process Steps (6 Steps) for React site",
-                "description": "Returns section heading and all 6 sequential admission process cards (Meet Admission Officer, Procure Application Form, Register With Us, Appear For Admission Test, Personal Interview, Pay Fee) for the admissions page.",
+                "summary": "Get Admission Process Steps for React site",
+                "description": "Returns sequential admission process steps ordered by step_number, including step image URL.",
                 "responses": {
                     "200": {
                         "description": "Successful response with admission process steps",
@@ -4128,7 +4200,8 @@
                                             "step_number": 1,
                                             "title": "Submit Online Enquiry",
                                             "description": "Fill the preliminary application form online or visit the campus admission desk.",
-                                            "icon": "form-pencil"
+                                            "image_path": "uploads/admission-steps/step_1.jpg",
+                                            "image_url": "https://api.jrsinternationalschooluppal.com/uploads/admission-steps/step_1.jpg"
                                         }
                                     ]
                                 },
@@ -4138,44 +4211,47 @@
                                         "success": {
                                             "type": "boolean"
                                         },
-                                        "section": {
-                                            "type": "object",
-                                            "properties": {
-                                                "eyebrow": {
-                                                    "type": "string"
-                                                },
-                                                "title": {
-                                                    "type": "string"
-                                                },
-                                                "title_prefix": {
-                                                    "type": "string"
-                                                },
-                                                "title_highlight": {
-                                                    "type": "string"
-                                                },
-                                                "description": {
-                                                    "type": "string"
-                                                }
-                                            },
-                                            "required": [
-                                                "eyebrow",
-                                                "title",
-                                                "title_prefix",
-                                                "title_highlight",
-                                                "description"
-                                            ]
-                                        },
                                         "count": {
                                             "type": "integer"
                                         },
                                         "data": {
                                             "type": "array",
-                                            "items": []
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "step_number": {
+                                                        "type": "integer"
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    },
+                                                    "description": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    },
+                                                    "image_path": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    },
+                                                    "image_url": {
+                                                        "type": "string",
+                                                        "format": "uri",
+                                                        "nullable": true
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "step_number",
+                                                    "title"
+                                                ]
+                                            }
                                         }
                                     },
                                     "required": [
                                         "success",
-                                        "section",
                                         "count",
                                         "data"
                                     ]
@@ -4729,219 +4805,26 @@
                 }
             }
         },
-        "/breadcrumb-banners/pages": {
-            "get": {
-                "tags": [
-                    "Breadcrumb Banners (Frontend)"
-                ],
-                "summary": "List all supported website pages & their configuration status",
-                "responses": {
-                    "200": {
-                        "description": "Supported pages list",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "data": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "name": {
-                                                        "type": "string"
-                                                    },
-                                                    "slug": {
-                                                        "type": "string"
-                                                    },
-                                                    "has_banner": {
-                                                        "type": "boolean"
-                                                    },
-                                                    "banner_id": {
-                                                        "type": "string",
-                                                        "nullable": true
-                                                    }
-                                                },
-                                                "required": [
-                                                    "name",
-                                                    "slug",
-                                                    "has_banner",
-                                                    "banner_id"
-                                                ]
-                                            }
-                                        }
-                                    },
-                                    "required": [
-                                        "success",
-                                        "data"
-                                    ]
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/breadcrumb-banners/page/{slug}": {
-            "get": {
-                "tags": [
-                    "Breadcrumb Banners (Frontend)"
-                ],
-                "summary": "Get dynamic breadcrumb banner by page slug",
-                "description": "Returns the active breadcrumb banner (page name, breadcrumb title, title heading, orange highlight, background artwork, and dynamic impact stats cards) for any page slug (e.g. about, videos, gallery/videos, principal, educational-society, school-management-committee).",
-                "parameters": [
-                    {
-                        "name": "slug",
-                        "in": "path",
-                        "required": true,
-                        "description": "The page slug (e.g. videos, gallery/videos, about, etc.)",
-                        "schema": {
-                            "type": "string",
-                            "example": "videos"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Active breadcrumb banner data",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "is_default": {
-                                            "type": "boolean"
-                                        },
-                                        "data": {
-                                            "type": "object",
-                                            "properties": {
-                                                "id": {
-                                                    "type": "string",
-                                                    "nullable": true
-                                                },
-                                                "page_name": {
-                                                    "type": "string"
-                                                },
-                                                "page_slug": {
-                                                    "type": "string"
-                                                },
-                                                "breadcrumb_title": {
-                                                    "type": "string"
-                                                },
-                                                "title": {
-                                                    "type": "string"
-                                                },
-                                                "highlighted_title": {
-                                                    "type": "string"
-                                                },
-                                                "background_image": {
-                                                    "type": "string"
-                                                },
-                                                "stats": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "icon": {
-                                                                "type": "string"
-                                                            },
-                                                            "value": {
-                                                                "type": "string"
-                                                            },
-                                                            "label": {
-                                                                "type": "string"
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "icon",
-                                                            "value",
-                                                            "label"
-                                                        ]
-                                                    }
-                                                },
-                                                "is_active": {
-                                                    "type": "boolean"
-                                                }
-                                            },
-                                            "required": [
-                                                "id",
-                                                "page_name",
-                                                "page_slug",
-                                                "breadcrumb_title",
-                                                "title",
-                                                "highlighted_title",
-                                                "background_image",
-                                                "stats",
-                                                "is_active"
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "success",
-                                        "is_default",
-                                        "data"
-                                    ]
-                                },
-                                "example": {
-                                    "success": true,
-                                    "data": {
-                                        "id": 1,
-                                        "page_name": "About JRS",
-                                        "page_slug": "about",
-                                        "breadcrumb_title": "About JRS",
-                                        "title": "About",
-                                        "highlighted_title": "JRS",
-                                        "background_image": "uploads/banners/about_banner.jpg",
-                                        "stats": [
-                                            {
-                                                "id": 1,
-                                                "icon": "graduation-cap",
-                                                "value": "2021",
-                                                "label": "Year of Establishment",
-                                                "sort_order": 1
-                                            }
-                                        ]
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/breadcrumb-banners": {
             "get": {
                 "tags": [
                     "Breadcrumb Banners (Frontend)"
                 ],
-                "summary": "List all active breadcrumb banners",
+                "summary": "Get all breadcrumb banners (or filter by optional ?slug=)",
                 "parameters": [
                     {
-                        "name": "all",
+                        "name": "slug",
                         "in": "query",
-                        "schema": {
-                            "type": "boolean"
-                        },
-                        "description": "Set to 1 to include inactive banners"
-                    },
-                    {
-                        "name": "search",
-                        "in": "query",
+                        "required": false,
                         "schema": {
                             "type": "string"
                         },
-                        "description": "Filter by title or page"
+                        "description": "Optional page slug filter (e.g. about, chairman, principal, events)"
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "List of banners",
+                        "description": "Breadcrumb banners retrieved successfully",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -4974,24 +4857,18 @@
                                                         "type": "string"
                                                     },
                                                     "highlighted_title": {
-                                                        "type": "string"
+                                                        "type": "string",
+                                                        "nullable": true
                                                     },
                                                     "background_image": {
-                                                        "type": "string"
-                                                    },
-                                                    "background_image_raw": {
                                                         "type": "string",
                                                         "nullable": true
                                                     },
                                                     "stats": {
                                                         "type": "array",
-                                                        "items": []
-                                                    },
-                                                    "created_at": {
-                                                        "type": "string"
-                                                    },
-                                                    "updated_at": {
-                                                        "type": "string"
+                                                        "items": {
+                                                            "type": "object"
+                                                        }
                                                     }
                                                 },
                                                 "required": [
@@ -5000,12 +4877,7 @@
                                                     "page_slug",
                                                     "breadcrumb_title",
                                                     "title",
-                                                    "highlighted_title",
-                                                    "background_image",
-                                                    "background_image_raw",
-                                                    "stats",
-                                                    "created_at",
-                                                    "updated_at"
+                                                    "background_image"
                                                 ]
                                             }
                                         }
@@ -5027,7 +4899,7 @@
                                             "breadcrumb_title": "About JRS",
                                             "title": "About",
                                             "highlighted_title": "JRS",
-                                            "background_image": "uploads/banners/about_banner.jpg",
+                                            "background_image": "/uploads/banners/about_banner.jpg",
                                             "stats": [
                                                 {
                                                     "id": 1,
@@ -5042,6 +4914,111 @@
                                 }
                             }
                         }
+                    }
+                }
+            }
+        },
+        "/events-page": {
+            "get": {
+                "tags": [
+                    "Events Page"
+                ],
+                "summary": "Get all active Events Page tabs (Level 1 with slug) and nested sub-tabs with images & videos",
+                "responses": {
+                    "200": {
+                        "description": "Events page tabs and sub-tabs retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "example": {
+                                    "success": true,
+                                    "message": "Events page data retrieved successfully",
+                                    "count": 1,
+                                    "data": [
+                                        {
+                                            "id": 1,
+                                            "name": "Sports Events",
+                                            "slug": "sports-events",
+                                            "sort_order": 1,
+                                            "sub_tabs": [
+                                                {
+                                                    "id": 1,
+                                                    "name": "Annual Sports Day",
+                                                    "sort_order": 1,
+                                                    "images": [
+                                                        "http://jrs-school.test/uploads/events-page/images/img1.jpg"
+                                                    ],
+                                                    "videos": [
+                                                        {
+                                                            "url": "http://jrs-school.test/uploads/events-page/videos/vid1.mp4",
+                                                            "is_external": false,
+                                                            "embed_url": null
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/events-page/{slug}": {
+            "get": {
+                "tags": [
+                    "Events Page"
+                ],
+                "summary": "Get a single active Events Page tab by slug with its sub-tabs and media",
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "sports-events"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Event tab retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "example": {
+                                    "success": true,
+                                    "message": "Event tab retrieved successfully",
+                                    "data": {
+                                        "id": 1,
+                                        "name": "Sports Events",
+                                        "slug": "sports-events",
+                                        "sort_order": 1,
+                                        "sub_tabs": [
+                                            {
+                                                "id": 1,
+                                                "name": "Annual Sports Day",
+                                                "sort_order": 1,
+                                                "images": [
+                                                    "http://jrs-school.test/uploads/events-page/images/img1.jpg"
+                                                ],
+                                                "videos": [
+                                                    {
+                                                        "url": "http://jrs-school.test/uploads/events-page/videos/vid1.mp4",
+                                                        "is_external": false,
+                                                        "embed_url": null
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Event tab not found"
                     }
                 }
             }

@@ -17,7 +17,7 @@
             </div>
             <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-jrs-navy font-heading">Edit: {{ $activity->title }}</h2>
             <p class="text-xs sm:text-sm text-slate-500">
-                Update activity badge text, normal text, icon, and image.
+                Update activity badge text, normal text, icon, image, and optional video/YouTube URL.
             </p>
         </div>
         <div class="flex items-center gap-2">
@@ -152,27 +152,7 @@
                 </div>
             </div>
 
-            <!-- 3. Image Upload Card -->
-            <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-                <div class="border-b border-slate-100 pb-3">
-                    <h3 class="text-base font-bold text-jrs-navy font-heading">Activity Image</h3>
-                    <p class="text-xs text-slate-500">Update photo or upload a replacement photograph.</p>
-                </div>
-
-                @include('admin.partials.image-upload', [
-                    'name' => 'image',
-                    'id' => 'image',
-                    'label' => 'Activity Photograph',
-                    'current' => $activity->image_full_url ?? null,
-                    'currentPath' => $activity->image_path ?? null,
-                    'removeName' => 'remove_image',
-                    'aspect' => 'video',
-                    'help' => 'Supported: WEBP, JPG, PNG up to 5MB (recommended 16:9 landscape).',
-                    'urlField' => true,
-                    'urlName' => 'image_url',
-                    'urlValue' => old('image_url'),
-                ])
-            </div>
+            @include('admin.beyond._media_cards', ['activity' => $activity])
 
             <!-- Form Actions -->
             <div class="flex items-center justify-end gap-3 pt-2">

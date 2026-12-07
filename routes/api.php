@@ -151,10 +151,8 @@ Route::get('/contact/grades', [ContactApiController::class, 'grades']);
 Route::post('/admission-enquiries', [AdmissionEnquiryApiController::class, 'store']);
 Route::get('/admission-enquiries/options', [AdmissionEnquiryApiController::class, 'options']);
 
-// Breadcrumb Banners Endpoints (Frontend Read-Only)
+// Breadcrumb Banners Endpoint (Single Read-Only API)
 Route::get('/breadcrumb-banners', [BreadcrumbBannerApiController::class, 'index']);
-Route::get('/breadcrumb-banners/pages', [BreadcrumbBannerApiController::class, 'pages']);
-Route::get('/breadcrumb-banners/page/{slug}', [BreadcrumbBannerApiController::class, 'getBySlug'])->where('slug', '.*');
 
 // Separate Events Page Endpoints (JRS Schools Tabs & Sub-tabs with Images/Videos)
 Route::get('/events-page', [EventPageApiController::class, 'index']);

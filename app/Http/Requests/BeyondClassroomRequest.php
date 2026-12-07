@@ -27,6 +27,10 @@ class BeyondClassroomRequest extends FormRequest
             'color' => 'nullable|string|max:50',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:5120',
             'image_url' => 'nullable|string|max:1000',
+            'remove_image' => 'nullable|boolean',
+            'video_file' => 'nullable|file|mimes:mp4,webm,ogg,mov,mkv,m4v,avi,wmv|max:102400',
+            'video_url' => 'nullable|string|max:1000',
+            'remove_video' => 'nullable|boolean',
             'sort_order' => 'nullable|integer|min:0',
             'is_active' => 'nullable',
         ];
@@ -42,6 +46,8 @@ class BeyondClassroomRequest extends FormRequest
             'category' => 'Badge Text',
             'icon' => 'Icon',
             'image' => 'Activity Photograph',
+            'video_file' => 'Activity Video File',
+            'video_url' => 'YouTube / Video URL',
         ];
     }
 }

@@ -1418,6 +1418,28 @@
                                                         "type": "string",
                                                         "nullable": true
                                                     },
+                                                    "image_url": {
+                                                        "type": "string",
+                                                        "format": "uri",
+                                                        "nullable": true
+                                                    },
+                                                    "video_url": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    },
+                                                    "video_full_url": {
+                                                        "type": "string",
+                                                        "format": "uri",
+                                                        "nullable": true
+                                                    },
+                                                    "is_external_video": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "youtube_embed_url": {
+                                                        "type": "string",
+                                                        "format": "uri",
+                                                        "nullable": true
+                                                    },
                                                     "sort_order": {
                                                         "type": "integer"
                                                     },
@@ -2008,6 +2030,11 @@
                                             "category": "Creative Expression",
                                             "icon": "palette",
                                             "image_path": "/images/journey/butterflies-programme.jpg",
+                                            "image_url": "https://api.jrsinternationalschooluppal.com/images/journey/butterflies-programme.jpg",
+                                            "video_url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                                            "video_full_url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                                            "is_external_video": true,
+                                            "youtube_embed_url": "https://www.youtube.com/embed/dQw4w9WgXcQ",
                                             "sort_order": 1,
                                             "is_active": true,
                                             "created_at": "2026-11-09T06:59:52.000000Z",
@@ -2051,6 +2078,28 @@
                                                     },
                                                     "image_path": {
                                                         "type": "string",
+                                                        "nullable": true
+                                                    },
+                                                    "image_url": {
+                                                        "type": "string",
+                                                        "format": "uri",
+                                                        "nullable": true
+                                                    },
+                                                    "video_url": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    },
+                                                    "video_full_url": {
+                                                        "type": "string",
+                                                        "format": "uri",
+                                                        "nullable": true
+                                                    },
+                                                    "is_external_video": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "youtube_embed_url": {
+                                                        "type": "string",
+                                                        "format": "uri",
                                                         "nullable": true
                                                     },
                                                     "sort_order": {
@@ -4756,219 +4805,26 @@
                 }
             }
         },
-        "/breadcrumb-banners/pages": {
-            "get": {
-                "tags": [
-                    "Breadcrumb Banners (Frontend)"
-                ],
-                "summary": "List all supported website pages & their configuration status",
-                "responses": {
-                    "200": {
-                        "description": "Supported pages list",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "data": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "name": {
-                                                        "type": "string"
-                                                    },
-                                                    "slug": {
-                                                        "type": "string"
-                                                    },
-                                                    "has_banner": {
-                                                        "type": "boolean"
-                                                    },
-                                                    "banner_id": {
-                                                        "type": "string",
-                                                        "nullable": true
-                                                    }
-                                                },
-                                                "required": [
-                                                    "name",
-                                                    "slug",
-                                                    "has_banner",
-                                                    "banner_id"
-                                                ]
-                                            }
-                                        }
-                                    },
-                                    "required": [
-                                        "success",
-                                        "data"
-                                    ]
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/breadcrumb-banners/page/{slug}": {
-            "get": {
-                "tags": [
-                    "Breadcrumb Banners (Frontend)"
-                ],
-                "summary": "Get dynamic breadcrumb banner by page slug",
-                "description": "Returns the active breadcrumb banner (page name, breadcrumb title, title heading, orange highlight, background artwork, and dynamic impact stats cards) for any page slug (e.g. about, videos, gallery/videos, principal, educational-society, school-management-committee).",
-                "parameters": [
-                    {
-                        "name": "slug",
-                        "in": "path",
-                        "required": true,
-                        "description": "The page slug (e.g. videos, gallery/videos, about, etc.)",
-                        "schema": {
-                            "type": "string",
-                            "example": "videos"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Active breadcrumb banner data",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "is_default": {
-                                            "type": "boolean"
-                                        },
-                                        "data": {
-                                            "type": "object",
-                                            "properties": {
-                                                "id": {
-                                                    "type": "string",
-                                                    "nullable": true
-                                                },
-                                                "page_name": {
-                                                    "type": "string"
-                                                },
-                                                "page_slug": {
-                                                    "type": "string"
-                                                },
-                                                "breadcrumb_title": {
-                                                    "type": "string"
-                                                },
-                                                "title": {
-                                                    "type": "string"
-                                                },
-                                                "highlighted_title": {
-                                                    "type": "string"
-                                                },
-                                                "background_image": {
-                                                    "type": "string"
-                                                },
-                                                "stats": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "icon": {
-                                                                "type": "string"
-                                                            },
-                                                            "value": {
-                                                                "type": "string"
-                                                            },
-                                                            "label": {
-                                                                "type": "string"
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "icon",
-                                                            "value",
-                                                            "label"
-                                                        ]
-                                                    }
-                                                },
-                                                "is_active": {
-                                                    "type": "boolean"
-                                                }
-                                            },
-                                            "required": [
-                                                "id",
-                                                "page_name",
-                                                "page_slug",
-                                                "breadcrumb_title",
-                                                "title",
-                                                "highlighted_title",
-                                                "background_image",
-                                                "stats",
-                                                "is_active"
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "success",
-                                        "is_default",
-                                        "data"
-                                    ]
-                                },
-                                "example": {
-                                    "success": true,
-                                    "data": {
-                                        "id": 1,
-                                        "page_name": "About JRS",
-                                        "page_slug": "about",
-                                        "breadcrumb_title": "About JRS",
-                                        "title": "About",
-                                        "highlighted_title": "JRS",
-                                        "background_image": "uploads/banners/about_banner.jpg",
-                                        "stats": [
-                                            {
-                                                "id": 1,
-                                                "icon": "graduation-cap",
-                                                "value": "2021",
-                                                "label": "Year of Establishment",
-                                                "sort_order": 1
-                                            }
-                                        ]
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/breadcrumb-banners": {
             "get": {
                 "tags": [
                     "Breadcrumb Banners (Frontend)"
                 ],
-                "summary": "List all active breadcrumb banners",
+                "summary": "Get all breadcrumb banners (or filter by optional ?slug=)",
                 "parameters": [
                     {
-                        "name": "all",
+                        "name": "slug",
                         "in": "query",
-                        "schema": {
-                            "type": "boolean"
-                        },
-                        "description": "Set to 1 to include inactive banners"
-                    },
-                    {
-                        "name": "search",
-                        "in": "query",
+                        "required": false,
                         "schema": {
                             "type": "string"
                         },
-                        "description": "Filter by title or page"
+                        "description": "Optional page slug filter (e.g. about, chairman, principal, events)"
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "List of banners",
+                        "description": "Breadcrumb banners retrieved successfully",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -5001,24 +4857,18 @@
                                                         "type": "string"
                                                     },
                                                     "highlighted_title": {
-                                                        "type": "string"
+                                                        "type": "string",
+                                                        "nullable": true
                                                     },
                                                     "background_image": {
-                                                        "type": "string"
-                                                    },
-                                                    "background_image_raw": {
                                                         "type": "string",
                                                         "nullable": true
                                                     },
                                                     "stats": {
                                                         "type": "array",
-                                                        "items": []
-                                                    },
-                                                    "created_at": {
-                                                        "type": "string"
-                                                    },
-                                                    "updated_at": {
-                                                        "type": "string"
+                                                        "items": {
+                                                            "type": "object"
+                                                        }
                                                     }
                                                 },
                                                 "required": [
@@ -5027,12 +4877,7 @@
                                                     "page_slug",
                                                     "breadcrumb_title",
                                                     "title",
-                                                    "highlighted_title",
-                                                    "background_image",
-                                                    "background_image_raw",
-                                                    "stats",
-                                                    "created_at",
-                                                    "updated_at"
+                                                    "background_image"
                                                 ]
                                             }
                                         }
@@ -5054,7 +4899,7 @@
                                             "breadcrumb_title": "About JRS",
                                             "title": "About",
                                             "highlighted_title": "JRS",
-                                            "background_image": "uploads/banners/about_banner.jpg",
+                                            "background_image": "/uploads/banners/about_banner.jpg",
                                             "stats": [
                                                 {
                                                     "id": 1,

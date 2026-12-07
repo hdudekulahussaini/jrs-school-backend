@@ -22,17 +22,17 @@ class BreadcrumbBannerResource extends JsonResource
             'title' => $this->title,
             'highlighted_title' => $this->highlighted_title,
             'background_image' => $this->background_image,
-            'stats' => ($this->isAboutBanner() && $this->stats) ? $this->stats->map(function ($stat) {
-                return [
-                    'id' => $stat->id,
-                    'icon' => $stat->icon,
-                    'value' => $stat->value,
-                    'label' => $stat->label,
-                    'sort_order' => $stat->sort_order,
-                ];
-            }) : [],
-            'created_at' => $this->created_at?->toIso8601String(),
-            'updated_at' => $this->updated_at?->toIso8601String(),
+            'stats' => $this->when($this->isAboutBanner(), function () {
+                return ($this->stats ?? collect())->map(function ($stat) {
+                    return [
+                        'id' => $stat->id,
+                        'icon' => $stat->icon,
+                        'value' => $stat->value,
+                        'label' => $stat->label,
+                        'sort_order' => $stat->sort_order,
+                    ];
+                })->values();
+            }),
         ];
     }
 }

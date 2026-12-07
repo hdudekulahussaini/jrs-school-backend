@@ -49,6 +49,23 @@
                     <div class="w-full h-full flex items-center justify-center text-xs text-slate-400">No Image Uploaded</div>
                 @endif
             </div>
+
+            @if($activity->video_full_url)
+                <h3 class="text-sm font-bold text-jrs-navy uppercase tracking-wider pt-2">Activity Video</h3>
+                <div class="relative aspect-video rounded-xl overflow-hidden bg-slate-950 border border-slate-200 shadow-sm">
+                    @if($activity->youtube_embed_url)
+                        <iframe src="{{ $activity->youtube_embed_url }}" class="w-full h-full" frameborder="0" allowfullscreen></iframe>
+                    @elseif($activity->is_external_video)
+                        <div class="w-full h-full flex items-center justify-center p-3 text-center text-xs text-white/80">
+                            <a href="{{ $activity->video_full_url }}" target="_blank" class="underline text-sky-300 break-all">{{ $activity->video_full_url }}</a>
+                        </div>
+                    @else
+                        <video controls preload="metadata" class="w-full h-full object-contain">
+                            <source src="{{ $activity->video_full_url }}">
+                        </video>
+                    @endif
+                </div>
+            @endif
             <div class="space-y-2 pt-2 text-xs text-slate-500">
                 <div class="flex items-center justify-between">
                     <span>Created At:</span>

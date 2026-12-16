@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ContactSettingRequest;
 use App\Models\ContactSetting;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 
 class ContactSettingController extends Controller
@@ -15,50 +14,24 @@ class ContactSettingController extends Controller
      */
     public function index()
     {
-        $contact = ContactSetting::first() ?? new ContactSetting([
-            'address'       => 'JRS International School, Narapally, Near Uppal Depot, Hyderabad, Telangana',
-            'phone'         => '+91 915740 43210',
-            'phone_2'       => null,
-            'email'         => 'info@jrsinternationalschool.com',
-            'map_link'      => 'https://maps.google.com/?q=JRS+International+School+Narapally+Hyderabad',
-            'facebook_url'  => 'https://facebook.com/jrsinternationalschool',
-            'instagram_url' => 'https://instagram.com/jrsinternationalschool',
-            'twitter_url'   => 'https://x.com/jrs_school',
-            'youtube_url'   => 'https://youtube.com/@jrsinternationalschool',
-            'linkedin_url'  => 'https://linkedin.com/company/jrs-international-school',
-        ]);
+        $contact = ContactSetting::first();
 
-        // Build socialLinks array: prioritize stored JSON, fallback to flat fields or defaults
-        $socialLinks = $contact->social_links;
-        if (empty($socialLinks) || !is_array($socialLinks)) {
-            $socialLinks = [];
-            if (!empty($contact->facebook_url)) {
-                $socialLinks[] = ['platform' => 'Facebook', 'icon' => 'fab fa-facebook-f', 'url' => $contact->facebook_url];
-            }
-            if (!empty($contact->instagram_url)) {
-                $socialLinks[] = ['platform' => 'Instagram', 'icon' => 'fab fa-instagram', 'url' => $contact->instagram_url];
-            }
-            if (!empty($contact->twitter_url)) {
-                $socialLinks[] = ['platform' => 'X (Twitter)', 'icon' => 'fab fa-x-twitter', 'url' => $contact->twitter_url];
-            }
-            if (!empty($contact->youtube_url)) {
-                $socialLinks[] = ['platform' => 'YouTube', 'icon' => 'fab fa-youtube', 'url' => $contact->youtube_url];
-            }
-            if (!empty($contact->linkedin_url)) {
-                $socialLinks[] = ['platform' => 'LinkedIn', 'icon' => 'fab fa-linkedin-in', 'url' => $contact->linkedin_url];
-            }
-
-            // If still completely empty, provide standard initial channels
-            if (empty($socialLinks)) {
-                $socialLinks = [
-                    ['platform' => 'Facebook', 'icon' => 'fab fa-facebook-f', 'url' => 'https://facebook.com/jrsinternationalschool'],
-                    ['platform' => 'Instagram', 'icon' => 'fab fa-instagram', 'url' => 'https://instagram.com/jrsinternationalschool'],
-                    ['platform' => 'X (Twitter)', 'icon' => 'fab fa-x-twitter', 'url' => 'https://x.com/jrs_school'],
-                    ['platform' => 'YouTube', 'icon' => 'fab fa-youtube', 'url' => 'https://youtube.com/@jrsinternationalschool'],
-                    ['platform' => 'LinkedIn', 'icon' => 'fab fa-linkedin-in', 'url' => 'https://linkedin.com/company/jrs-international-school'],
-                ];
-            }
+        if (!$contact) {
+            $contact = new ContactSetting([
+                'address'       => 'JRS International School, Narapally, Near Uppal Depot, Hyderabad, Telangana',
+                'phone'         => '+91 915740 43210',
+                'phone_2'       => null,
+                'email'         => 'info@jrsinternationalschool.com',
+                'map_link'      => 'https://maps.google.com/?q=JRS+International+School+Narapally+Hyderabad',
+                'facebook_url'  => 'https://facebook.com/jrsinternationalschool',
+                'instagram_url' => 'https://instagram.com/jrsinternationalschool',
+                'twitter_url'   => 'https://x.com/jrs_school',
+                'youtube_url'   => 'https://youtube.com/@jrsinternationalschool',
+                'linkedin_url'  => 'https://linkedin.com/company/jrs-international-school',
+            ]);
         }
+
+        $socialLinks = $contact->getAllSocialLinks();
 
         return view('admin.contact-settings.index', compact('contact', 'socialLinks'));
     }
@@ -69,58 +42,107 @@ class ContactSettingController extends Controller
     public function update(ContactSettingRequest $request)
     {
         $data = $request->validated();
+        unset($data['social_links_submitted']);
 
-        // Process social_links repeater items
-        $socialLinks = [];
-        if ($request->has('social_links') && is_array($request->input('social_links'))) {
-            foreach ($request->input('social_links') as $item) {
-                $url = trim($item['url'] ?? '');
-                $platform = trim($item['platform'] ?? '');
-                $icon = trim($item['icon'] ?? '');
+        $contact = ContactSetting::first();
+        $repeaterSubmitted = $request->has('social_links') || $request->boolean('social_links_submitted');
 
-                if ($url !== '' || $platform !== '') {
+        if ($repeaterSubmitted) {
+            $socialLinks = [];
+            $rawLinks = $request->input('social_links', []);
+
+            if (is_array($rawLinks)) {
+                $position = 1;
+                foreach ($rawLinks as $item) {
+                    if (!is_array($item)) {
+                        continue;
+                    }
+
+                    $url = trim((string) ($item['url'] ?? ''));
+                    $platform = trim((string) ($item['platform'] ?? ''));
+                    $icon = trim((string) ($item['icon'] ?? ''));
+
+                    if ($url === '' && $platform === '') {
+                        continue;
+                    }
+
+                    $sortOrder = isset($item['sort_order']) && is_numeric($item['sort_order'])
+                        ? max(0, (int) $item['sort_order'])
+                        : $position;
+                    $isActive = array_key_exists('is_active', $item)
+                        ? filter_var($item['is_active'], FILTER_VALIDATE_BOOLEAN)
+                        : true;
+
+                    $resolvedPlatform = $platform !== '' ? $platform : 'Link';
+                    $resolvedIcon = $icon !== '' ? $icon : ContactSetting::defaultIconForPlatform($resolvedPlatform);
+
                     $socialLinks[] = [
-                        'platform' => $platform ?: 'Link',
-                        'icon'     => $icon ?: 'fas fa-link',
-                        'url'      => $url,
+                        'platform'   => $resolvedPlatform,
+                        'icon'       => $resolvedIcon,
+                        'url'        => $url,
+                        'sort_order' => $sortOrder,
+                        'is_active'  => $isActive,
+                        '_order'     => $position++,
                     ];
                 }
             }
-        }
 
-        // Auto-sync common platforms to individual flat columns for backward compatibility
-        $data['facebook_url'] = null;
-        $data['instagram_url'] = null;
-        $data['twitter_url'] = null;
-        $data['youtube_url'] = null;
-        $data['linkedin_url'] = null;
+            usort($socialLinks, static function (array $a, array $b): int {
+                return ($a['sort_order'] <=> $b['sort_order']) ?: ($a['_order'] <=> $b['_order']);
+            });
 
-        foreach ($socialLinks as $link) {
-            $p = strtolower($link['platform'] ?? '');
-            $ic = strtolower($link['icon'] ?? '');
-            $u = $link['url'] ?? '';
+            $socialLinks = array_map(static function (array $item): array {
+                unset($item['_order']);
+                return $item;
+            }, $socialLinks);
 
-            if ((str_contains($p, 'facebook') || str_contains($ic, 'facebook')) && empty($data['facebook_url'])) {
-                $data['facebook_url'] = $u;
-            } elseif ((str_contains($p, 'instagram') || str_contains($ic, 'instagram')) && empty($data['instagram_url'])) {
-                $data['instagram_url'] = $u;
-            } elseif ((str_contains($p, 'twitter') || str_contains($p, 'x') || str_contains($ic, 'twitter') || str_contains($ic, 'x-twitter')) && empty($data['twitter_url'])) {
-                $data['twitter_url'] = $u;
-            } elseif ((str_contains($p, 'youtube') || str_contains($ic, 'youtube')) && empty($data['youtube_url'])) {
-                $data['youtube_url'] = $u;
-            } elseif ((str_contains($p, 'linkedin') || str_contains($ic, 'linkedin')) && empty($data['linkedin_url'])) {
-                $data['linkedin_url'] = $u;
+            // Auto-sync only ACTIVE common platforms to flat columns for backward compatibility
+            foreach (ContactSetting::PLATFORM_DEFAULTS as $meta) {
+                $data[$meta['column']] = null;
             }
-        }
 
-        // Only save social_links if the column exists in the database table
-        if (Schema::hasColumn('contact_settings', 'social_links')) {
+            foreach ($socialLinks as $link) {
+                if (!$link['is_active']) {
+                    continue;
+                }
+
+                $key = ContactSetting::resolvePlatformKey($link['platform'], $link['icon']);
+                if ($key !== null) {
+                    $col = ContactSetting::PLATFORM_DEFAULTS[$key]['column'];
+                    if (empty($data[$col])) {
+                        $data[$col] = $link['url'];
+                    }
+                }
+            }
+
+            if (Schema::hasColumn('contact_settings', 'social_links')) {
+                $data['social_links'] = $socialLinks;
+            } else {
+                unset($data['social_links']);
+            }
+        } elseif (Schema::hasColumn('contact_settings', 'social_links')) {
+            // Flat *_url fields submitted without the repeater: sync social_links cleanly
+            $socialLinks = [];
+            $order = 1;
+            foreach (ContactSetting::PLATFORM_DEFAULTS as $meta) {
+                $col = $meta['column'];
+                $url = array_key_exists($col, $data)
+                    ? trim((string) ($data[$col] ?? ''))
+                    : trim((string) ($contact?->{$col} ?? ''));
+                if ($url !== '') {
+                    $socialLinks[] = [
+                        'platform'   => $meta['platform'],
+                        'icon'       => $meta['icon'],
+                        'url'        => $url,
+                        'sort_order' => $order++,
+                        'is_active'  => true,
+                    ];
+                }
+            }
             $data['social_links'] = $socialLinks;
         } else {
             unset($data['social_links']);
         }
-
-        $contact = ContactSetting::first();
 
         if ($contact) {
             $contact->update($data);

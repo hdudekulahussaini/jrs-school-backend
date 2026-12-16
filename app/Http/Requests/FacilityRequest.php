@@ -28,7 +28,7 @@ class FacilityRequest extends FormRequest
             'nullable',
             'file',
             'mimes:jpeg,png,jpg,webp,svg',
-            'max:6144',
+            'max:1024',
             function (string $attribute, mixed $value, \Closure $fail) {
                 $this->validateSecureImage($attribute, $value, $fail);
             },
@@ -151,13 +151,13 @@ class FacilityRequest extends FormRequest
             'image.file' => 'Please upload a valid facility image.',
             'image.image' => 'The facility photograph must be a valid image file.',
             'image.mimes' => 'The facility photograph must be a file of type: JPG, JPEG, PNG, WEBP, or SVG.',
-            'image.max' => 'The facility image size cannot exceed 6MB.',
+            'image.max' => 'The facility image size cannot exceed 1 MB.',
             'image.uploaded' => 'The facility photograph failed to upload because its file size exceeds the PHP server upload limit (' . (ini_get('upload_max_filesize') ?: '2M') . '). Please upload a smaller image or increase upload_max_filesize in php.ini.',
             'gallery_images.array' => 'Gallery images must be provided as a list of files.',
             'gallery_images.*.file' => 'Each gallery photo must be a valid uploaded file.',
             'gallery_images.*.image' => 'Each gallery photo must be a valid image file.',
             'gallery_images.*.mimes' => 'Gallery images must be JPG, JPEG, PNG, WEBP, or SVG.',
-            'gallery_images.*.max' => 'Each gallery image must not exceed 6MB.',
+            'gallery_images.*.max' => 'Each gallery image must not exceed 1 MB.',
             'gallery_images.*.uploaded' => 'The gallery photo failed to upload because its file size exceeds the PHP server upload limit (' . (ini_get('upload_max_filesize') ?: '2M') . '). Please upload a smaller image or increase upload_max_filesize in php.ini.',
             'sort_order.integer' => 'Sort order must be an integer.',
         ];

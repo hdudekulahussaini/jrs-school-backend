@@ -191,6 +191,11 @@
                     'urlName' => 'image_url',
                     'urlValue' => old('image_url'),
                 ])
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="text-slate-500 font-medium">Maximum image size: 1 MB per image. (JPEG, PNG, JPG, WEBP, SVG)</span>
+                    <span id="mainImageSizeInfo" class="hidden font-mono text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200"></span>
+                </div>
+                <div id="mainImageSizeError" class="hidden rounded-lg bg-red-50 border border-red-200 p-2.5 text-xs text-red-700 font-medium"></div>
             </div>
 
             <!-- Divider -->
@@ -259,13 +264,16 @@
                             <span class="w-3 h-0.5 bg-rose-600 rounded-full"></span>
                             <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-700">5. Facility Photo Gallery</h4>
                         </div>
-                        <p class="text-xs text-slate-500 mt-0.5">Upload gallery photos for this facility. Each photo can be added or removed individually.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Upload gallery photos for this facility. Maximum image size: 1 MB per image. Multiple images allowed.</p>
                     </div>
                     <button type="button" id="addGalleryImageBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition-colors shadow-2xs cursor-pointer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                         <span>Add Photo</span>
                     </button>
                 </div>
+
+                <!-- Gallery Client Validation Errors -->
+                <div id="galleryUploadErrors" class="hidden rounded-lg bg-red-50 border border-red-200 p-3 text-xs text-red-700 space-y-1"></div>
 
                 @php
                     $galleryList = old('existing_gallery_images', is_array($facility->gallery_images) ? $facility->gallery_images : []);
@@ -277,7 +285,7 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                     </div>
                     <span class="text-xs font-semibold text-slate-700 block">No gallery photos added yet</span>
-                    <span class="text-[11px] text-slate-400 block mt-0.5">Click "Add Photo" to select photos (JPEG, PNG, WEBP, max 6MB each)</span>
+                    <span class="text-[11px] text-slate-400 block mt-0.5">Click "Add Photo" to select multiple photos (JPEG, PNG, JPG, WEBP, SVG). Maximum image size: 1 MB per image.</span>
                 </div>
 
                 <!-- Dynamic Gallery Grid -->
@@ -450,10 +458,72 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // Image Upload 1 MB Client-Side Validation & Size Formatting
+    const MAX_IMAGE_BYTES = 1024 * 1024; // 1 MB per image
+    const mainImageInput = document.getElementById('image');
+    const mainImageSizeInfo = document.getElementById('mainImageSizeInfo');
+    const mainImageSizeError = document.getElementById('mainImageSizeError');
+
+    function formatFileSize(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function escapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    if (mainImageInput) {
+        mainImageInput.addEventListener('change', function () {
+            const file = this.files && this.files[0];
+            if (mainImageSizeError) {
+                mainImageSizeError.classList.add('hidden');
+                mainImageSizeError.textContent = '';
+            }
+            if (!file) {
+                if (mainImageSizeInfo) mainImageSizeInfo.classList.add('hidden');
+                return;
+            }
+
+            const sizeText = formatFileSize(file.size);
+            if (file.size > MAX_IMAGE_BYTES) {
+                if (mainImageSizeError) {
+                    mainImageSizeError.textContent = `"${file.name}" (${sizeText}) exceeds the maximum allowed size. Maximum image size: 1 MB per image.`;
+                    mainImageSizeError.classList.remove('hidden');
+                }
+                if (mainImageSizeInfo) mainImageSizeInfo.classList.add('hidden');
+                this.value = '';
+                const box = this.closest('.admin-image-box');
+                if (box) {
+                    const img = box.querySelector('.new-preview-img');
+                    const placeholder = box.querySelector('.no-preview-text');
+                    if (img) {
+                        img.src = '';
+                        img.classList.add('hidden');
+                    }
+                    if (placeholder) placeholder.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (mainImageSizeInfo) {
+                mainImageSizeInfo.textContent = `${file.name} (${sizeText})`;
+                mainImageSizeInfo.classList.remove('hidden');
+            }
+        }, true);
+    }
+
     // Gallery Dynamic Add & Individual Remove
     const galleryImagesGrid = document.getElementById('galleryImagesGrid');
     const galleryEmptyState = document.getElementById('galleryEmptyState');
     const addGalleryImageBtn = document.getElementById('addGalleryImageBtn');
+    const galleryUploadErrors = document.getElementById('galleryUploadErrors');
 
     function updateGalleryState() {
         if (!galleryImagesGrid || !galleryEmptyState) return;
@@ -483,7 +553,7 @@ document.addEventListener('DOMContentLoaded', function () {
         addGalleryImageBtn.addEventListener('click', function () {
             const picker = document.createElement('input');
             picker.type = 'file';
-            picker.accept = 'image/*';
+            picker.accept = 'image/jpeg,image/png,image/webp,image/svg+xml,image/*';
             picker.multiple = true;
             picker.className = 'hidden';
 
@@ -491,8 +561,20 @@ document.addEventListener('DOMContentLoaded', function () {
                 const files = Array.from(this.files || []);
                 if (files.length === 0) return;
 
+                const errorMessages = [];
+
                 files.forEach(file => {
-                    if (!file.type.startsWith('image/')) return;
+                    const isImage = file.type.startsWith('image/') || /\.svg$/i.test(file.name);
+                    if (!isImage) {
+                        errorMessages.push(`"${escapeHtml(file.name)}" is not a supported image file (JPEG, PNG, JPG, WEBP, SVG).`);
+                        return;
+                    }
+
+                    const sizeText = formatFileSize(file.size);
+                    if (file.size > MAX_IMAGE_BYTES) {
+                        errorMessages.push(`"${escapeHtml(file.name)}" (${sizeText}) exceeds the maximum image size of 1 MB per image.`);
+                        return;
+                    }
 
                     const dt = new DataTransfer();
                     dt.items.add(file);
@@ -506,17 +588,19 @@ document.addEventListener('DOMContentLoaded', function () {
                     const card = document.createElement('div');
                     card.className = 'gallery-item-card relative rounded-xl overflow-hidden border border-slate-200 bg-white aspect-video shadow-xs p-1.5 transition-all hover:shadow-md';
 
+                    const safeName = escapeHtml(file.name);
                     const reader = new FileReader();
                     reader.onload = function (e) {
                         card.innerHTML = `
                             <div class="relative w-full h-full rounded-lg overflow-hidden bg-slate-900">
-                                <img src="${e.target.result}" alt="${file.name}" class="w-full h-full object-cover">
-                                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none"></div>
+                                <img src="${e.target.result}" alt="${safeName}" class="w-full h-full object-cover">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20 pointer-events-none"></div>
+                                <span class="absolute top-2 left-2 bg-slate-900/80 text-white px-2 py-0.5 rounded text-[10px] font-mono">${sizeText}</span>
                                 <button type="button" class="remove-gallery-btn absolute top-2 right-2 bg-red-600/95 hover:bg-red-700 text-white px-2 py-1 rounded-md shadow-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                     <span>Remove</span>
                                 </button>
-                                <span class="absolute bottom-1.5 left-2 right-2 text-white text-[10px] font-mono truncate">${file.name}</span>
+                                <span class="absolute bottom-1.5 left-2 right-2 text-white text-[10px] font-mono truncate">${safeName}</span>
                             </div>
                         `;
                         card.appendChild(fileInput);
@@ -525,6 +609,16 @@ document.addEventListener('DOMContentLoaded', function () {
                     };
                     reader.readAsDataURL(file);
                 });
+
+                if (galleryUploadErrors) {
+                    if (errorMessages.length > 0) {
+                        galleryUploadErrors.innerHTML = errorMessages.map(msg => `<p class="flex items-center gap-1.5 font-medium">${msg}</p>`).join('');
+                        galleryUploadErrors.classList.remove('hidden');
+                    } else {
+                        galleryUploadErrors.classList.add('hidden');
+                        galleryUploadErrors.innerHTML = '';
+                    }
+                }
             });
 
             document.body.appendChild(picker);

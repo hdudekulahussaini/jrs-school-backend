@@ -4584,9 +4584,25 @@
                                         "map_link": "https://maps.google.com/?q=JRS+International+School",
                                         "facebook_url": "https://facebook.com/jrsschool",
                                         "instagram_url": "https://instagram.com/jrsschool",
-                                        "twitter_url": "https://twitter.com/jrsschool",
+                                        "twitter_url": "https://x.com/jrsschool",
                                         "youtube_url": "https://youtube.com/@jrsschool",
-                                        "linkedin_url": "https://linkedin.com/company/jrsschool"
+                                        "linkedin_url": "https://linkedin.com/company/jrsschool",
+                                        "social_links": [
+                                            {
+                                                "platform": "Facebook",
+                                                "icon": "fab fa-facebook-f",
+                                                "url": "https://facebook.com/jrsschool",
+                                                "sort_order": 1,
+                                                "is_active": true
+                                            },
+                                            {
+                                                "platform": "Instagram",
+                                                "icon": "fab fa-instagram",
+                                                "url": "https://instagram.com/jrsschool",
+                                                "sort_order": 2,
+                                                "is_active": true
+                                            }
+                                        ]
                                     }
                                 },
                                 "schema": {
@@ -4607,30 +4623,66 @@
                                                 "phone": {
                                                     "type": "string"
                                                 },
+                                                "phone_2": {
+                                                    "type": "string",
+                                                    "nullable": true
+                                                },
                                                 "email": {
                                                     "type": "string"
                                                 },
                                                 "map_link": {
-                                                    "type": "string"
+                                                    "type": "string",
+                                                    "nullable": true
+                                                },
+                                                "facebook_url": {
+                                                    "type": "string",
+                                                    "nullable": true
+                                                },
+                                                "instagram_url": {
+                                                    "type": "string",
+                                                    "nullable": true
+                                                },
+                                                "twitter_url": {
+                                                    "type": "string",
+                                                    "nullable": true
+                                                },
+                                                "youtube_url": {
+                                                    "type": "string",
+                                                    "nullable": true
+                                                },
+                                                "linkedin_url": {
+                                                    "type": "string",
+                                                    "nullable": true
                                                 },
                                                 "social_links": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "facebook": {
-                                                            "type": "string"
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "platform": {
+                                                                "type": "string"
+                                                            },
+                                                            "icon": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            },
+                                                            "sort_order": {
+                                                                "type": "integer"
+                                                            },
+                                                            "is_active": {
+                                                                "type": "boolean"
+                                                            }
                                                         },
-                                                        "instagram": {
-                                                            "type": "string"
-                                                        },
-                                                        "youtube": {
-                                                            "type": "string"
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "facebook",
-                                                        "instagram",
-                                                        "youtube"
-                                                    ]
+                                                        "required": [
+                                                            "platform",
+                                                            "icon",
+                                                            "url",
+                                                            "sort_order",
+                                                            "is_active"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [
@@ -4638,7 +4690,6 @@
                                                 "address",
                                                 "phone",
                                                 "email",
-                                                "map_link",
                                                 "social_links"
                                             ]
                                         }

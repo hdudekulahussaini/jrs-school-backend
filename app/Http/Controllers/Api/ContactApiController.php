@@ -15,35 +15,51 @@ use Illuminate\Support\Facades\Mail;
 class ContactApiController extends Controller
 {
     /**
-     * Public GET endpoint for React frontend: GET /api/contact or /api/contact-us
+     * Public GET endpoint for React frontend: GET /api/contact
      */
     public function index(): JsonResponse
     {
-        $contact = ContactSetting::first();
+        try {
+            $contact = ContactSetting::first();
 
-        if (!$contact) {
+            if (!$contact) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Contact details not configured yet.',
+                ], 404);
+            }
+
+            $activeSocialLinks = $contact->getActiveSocialLinks();
+            $flatUrls = $contact->getActiveFlatSocialUrls();
+
+            return response()->json([
+                'success' => true,
+                'data'    => [
+                    'id'            => $contact->id,
+                    'address'       => $contact->address,
+                    'phone'         => $contact->phone,
+                    'phone_2'       => $contact->phone_2,
+                    'email'         => $contact->email,
+                    'map_link'      => $contact->map_link,
+                    'facebook_url'  => $flatUrls['facebook_url'],
+                    'instagram_url' => $flatUrls['instagram_url'],
+                    'twitter_url'   => $flatUrls['twitter_url'],
+                    'youtube_url'   => $flatUrls['youtube_url'],
+                    'linkedin_url'  => $flatUrls['linkedin_url'],
+                    'social_links'  => $activeSocialLinks,
+                ],
+            ], 200, [], JSON_UNESCAPED_SLASHES);
+        } catch (\Throwable $e) {
+            Log::error('ContactApiController::index failed: ' . $e->getMessage(), [
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+
             return response()->json([
                 'success' => false,
-                'message' => 'Contact details not configured yet.',
-            ], 404);
+                'message' => 'Unable to fetch contact details at this time.',
+            ], 500);
         }
-
-        return response()->json([
-            'success' => true,
-            'data'    => [
-                'id'            => $contact->id,
-                'address'       => $contact->address,
-                'phone'         => $contact->phone,
-                'phone_2'       => $contact->phone_2,
-                'email'         => $contact->email,
-                'map_link'      => $contact->map_link,
-                'facebook_url'  => $contact->facebook_url,
-                'instagram_url' => $contact->instagram_url,
-                'twitter_url'   => $contact->twitter_url,
-                'youtube_url'   => $contact->youtube_url,
-                'linkedin_url'  => $contact->linkedin_url,
-            ],
-        ], 200);
     }
 
     /**

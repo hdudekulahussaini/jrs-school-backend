@@ -49,11 +49,14 @@ use App\Http\Controllers\Admin\BreadcrumbBannerController;
 use App\Http\Controllers\Admin\AdmissionPopupController;
 use App\Http\Controllers\Admin\ProfileController;
 
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes - JRS International School Admin Dashboard
 |--------------------------------------------------------------------------
 */
+
+
 
 // Root redirect to Admin Dashboard
 Route::get('/', function () {

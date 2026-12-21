@@ -27,7 +27,7 @@
             Edit About Section Content
         </h3>
 
-        <form action="{{ route('admin.about.update', $about->id) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+        <form action="{{ route('admin.about.update', $about->id) }}" method="POST" class="space-y-6">
             @csrf
             @method('PUT')
 
@@ -81,43 +81,10 @@
                 </div>
             </div>
 
-            <!-- Images Upload Section -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <!-- Image 1 -->
-                <div>
-                    @include('admin.partials.image-upload', [
-                        'name' => 'image_1_file',
-                        'id' => 'image_1_file',
-                        'label' => 'Students Image (Image 1)',
-                        'current' => $about->image_1_url ?? null,
-                        'aspect' => 'landscape',
-                        'help' => 'Leave empty to keep existing. Upload image file (JPG, PNG, WebP) to replace.',
-                    ])
-                </div>
-
-                <!-- Image 2 -->
-                <div>
-                    @include('admin.partials.image-upload', [
-                        'name' => 'image_2_file',
-                        'id' => 'image_2_file',
-                        'label' => 'Campus Building Image (Image 2)',
-                        'current' => $about->image_2_url ?? null,
-                        'aspect' => 'landscape',
-                        'help' => 'Leave empty to keep existing. Upload image file (JPG, PNG, WebP) to replace.',
-                    ])
-                </div>
-            </div>
-
             <!-- Video Section -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Video Box Title</label>
-                    <input type="text" name="video_title" id="video_title" value="{{ old('video_title', $about->video_title) }}" placeholder="Watch a video about how we work..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-jrs-red/20 focus:border-jrs-red">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Video URL (YouTube or MP4)</label>
-                    <input type="text" name="video_url" id="video_url" value="{{ old('video_url', $about->video_url) }}" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-jrs-red/20 focus:border-jrs-red">
-                </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Video URL (YouTube or MP4)</label>
+                <input type="text" name="video_url" id="video_url" value="{{ old('video_url', $about->video_url) }}" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-jrs-red/20 focus:border-jrs-red">
             </div>
 
             <!-- Actions -->

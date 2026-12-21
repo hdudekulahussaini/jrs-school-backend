@@ -37,19 +37,42 @@ class BeyondClassroom extends Model
     ];
 
     /**
+     * Safely read a trimmed non-empty string attribute without throwing on unselected columns.
+     */
+    private function cleanAttribute(string $attribute): ?string
+    {
+        $raw = $this->attributes[$attribute] ?? null;
+        if (!is_string($raw)) {
+            return null;
+        }
+
+        $trimmed = trim($raw);
+
+        return $trimmed === '' ? null : $trimmed;
+    }
+
+    /**
+     * Resolve a stored local relative path or external URL into a full public URL.
+     */
+    private function resolveAssetUrl(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        if (Str::startsWith($value, ['http://', 'https://'])) {
+            return $value;
+        }
+
+        return url(ltrim($value, '/'));
+    }
+
+    /**
      * Compute full URL for the activity image.
      */
     public function getImageFullUrlAttribute(): ?string
     {
-        if (empty($this->image_path)) {
-            return null;
-        }
-
-        if (Str::startsWith($this->image_path, ['http://', 'https://'])) {
-            return $this->image_path;
-        }
-
-        return url(ltrim($this->image_path, '/'));
+        return $this->resolveAssetUrl($this->cleanAttribute('image_path'));
     }
 
     /**
@@ -57,15 +80,7 @@ class BeyondClassroom extends Model
      */
     public function getVideoFullUrlAttribute(): ?string
     {
-        if (empty($this->video_url)) {
-            return null;
-        }
-
-        if (Str::startsWith($this->video_url, ['http://', 'https://'])) {
-            return $this->video_url;
-        }
-
-        return url(ltrim($this->video_url, '/'));
+        return $this->resolveAssetUrl($this->cleanAttribute('video_url'));
     }
 
     /**
@@ -73,11 +88,12 @@ class BeyondClassroom extends Model
      */
     public function getIsExternalVideoAttribute(): bool
     {
-        if (empty($this->video_url)) {
+        $videoUrl = $this->cleanAttribute('video_url');
+        if ($videoUrl === null) {
             return false;
         }
 
-        return Str::contains($this->video_url, ['youtube.com', 'youtu.be', 'vimeo.com', 'dailymotion.com']);
+        return Str::contains(strtolower($videoUrl), ['youtube.com', 'youtu.be', 'youtube-nocookie.com', 'vimeo.com', 'dailymotion.com']);
     }
 
     /**
@@ -85,11 +101,12 @@ class BeyondClassroom extends Model
      */
     public function getYoutubeEmbedUrlAttribute(): ?string
     {
-        if (empty($this->video_url)) {
+        $videoUrl = $this->cleanAttribute('video_url');
+        if ($videoUrl === null) {
             return null;
         }
 
-        if (preg_match('/(?:youtu\.be\/|youtube\.com\/(?:embed\/|shorts\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/', $this->video_url, $matches)) {
+        if (preg_match('/(?:youtu\.be\/|(?:www\.|m\.|music\.)?youtube(?:-nocookie)?\.com\/(?:embed\/|shorts\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/i', $videoUrl, $matches)) {
             return 'https://www.youtube.com/embed/' . $matches[1];
         }
 

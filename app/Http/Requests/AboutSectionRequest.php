@@ -29,9 +29,6 @@ class AboutSectionRequest extends FormRequest
             'description_p2' => 'nullable|string',
             'button_text' => 'nullable|string|max:100',
             'button_link' => 'nullable|string|max:255',
-            'image_1_file' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:10240',
-            'image_2_file' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:10240',
-            'video_title' => 'nullable|string|max:255',
             'video_url' => 'nullable|string|max:1000',
             'is_active' => 'nullable|boolean',
         ];

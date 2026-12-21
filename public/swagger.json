@@ -1635,7 +1635,7 @@
                     "About JRS (Frontend)"
                 ],
                 "summary": "Get About JRS Section details for React homepage",
-                "description": "Returns the active About JRS section content (tagline, titles, descriptions, photos, and video) for the homepage. Matches dashboard fields exactly.",
+                "description": "Returns the active About JRS section content (tagline, titles, descriptions, and video) for the homepage. Matches dashboard fields exactly.",
                 "responses": {
                     "200": {
                         "description": "About section details retrieved successfully",
@@ -1674,18 +1674,6 @@
                                                 "description_p2": {
                                                     "type": "string",
                                                     "example": "With state-of-the-art laboratories, a vibrant sports complex, and an innovative curriculum, our dedicated educators inspire each learner to discover their full potential."
-                                                },
-                                                "image_1_url": {
-                                                    "type": "string",
-                                                    "example": "uploads/about/about_students.jpg"
-                                                },
-                                                "image_2_url": {
-                                                    "type": "string",
-                                                    "example": "uploads/about/about_campus.jpg"
-                                                },
-                                                "video_title": {
-                                                    "type": "string",
-                                                    "example": "Explore Campus Life at JRS"
                                                 },
                                                 "video_url": {
                                                     "type": "string",
@@ -1730,9 +1718,6 @@
                                         "title_highlight": "Global Standards & Values",
                                         "description_p1": "At JRS International School, we offer a world-class holistic learning experience empowering students to become independent thinkers, resilient problem-solvers, and compassionate global citizens.",
                                         "description_p2": "With state-of-the-art laboratories, a vibrant sports complex, and an innovative curriculum, our dedicated educators inspire each learner to discover their full potential.",
-                                        "image_1_url": "uploads/about/about_students.jpg",
-                                        "image_2_url": "uploads/about/about_campus.jpg",
-                                        "video_title": "Explore Campus Life at JRS",
                                         "video_url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
                                         "is_active": true,
                                         "created_at": "2026-10-23T10:00:00.000000Z",
@@ -4584,9 +4569,25 @@
                                         "map_link": "https://maps.google.com/?q=JRS+International+School",
                                         "facebook_url": "https://facebook.com/jrsschool",
                                         "instagram_url": "https://instagram.com/jrsschool",
-                                        "twitter_url": "https://twitter.com/jrsschool",
+                                        "twitter_url": "https://x.com/jrsschool",
                                         "youtube_url": "https://youtube.com/@jrsschool",
-                                        "linkedin_url": "https://linkedin.com/company/jrsschool"
+                                        "linkedin_url": "https://linkedin.com/company/jrsschool",
+                                        "social_links": [
+                                            {
+                                                "platform": "Facebook",
+                                                "icon": "fab fa-facebook-f",
+                                                "url": "https://facebook.com/jrsschool",
+                                                "sort_order": 1,
+                                                "is_active": true
+                                            },
+                                            {
+                                                "platform": "Instagram",
+                                                "icon": "fab fa-instagram",
+                                                "url": "https://instagram.com/jrsschool",
+                                                "sort_order": 2,
+                                                "is_active": true
+                                            }
+                                        ]
                                     }
                                 },
                                 "schema": {
@@ -4607,30 +4608,66 @@
                                                 "phone": {
                                                     "type": "string"
                                                 },
+                                                "phone_2": {
+                                                    "type": "string",
+                                                    "nullable": true
+                                                },
                                                 "email": {
                                                     "type": "string"
                                                 },
                                                 "map_link": {
-                                                    "type": "string"
+                                                    "type": "string",
+                                                    "nullable": true
+                                                },
+                                                "facebook_url": {
+                                                    "type": "string",
+                                                    "nullable": true
+                                                },
+                                                "instagram_url": {
+                                                    "type": "string",
+                                                    "nullable": true
+                                                },
+                                                "twitter_url": {
+                                                    "type": "string",
+                                                    "nullable": true
+                                                },
+                                                "youtube_url": {
+                                                    "type": "string",
+                                                    "nullable": true
+                                                },
+                                                "linkedin_url": {
+                                                    "type": "string",
+                                                    "nullable": true
                                                 },
                                                 "social_links": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "facebook": {
-                                                            "type": "string"
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "platform": {
+                                                                "type": "string"
+                                                            },
+                                                            "icon": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            },
+                                                            "sort_order": {
+                                                                "type": "integer"
+                                                            },
+                                                            "is_active": {
+                                                                "type": "boolean"
+                                                            }
                                                         },
-                                                        "instagram": {
-                                                            "type": "string"
-                                                        },
-                                                        "youtube": {
-                                                            "type": "string"
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "facebook",
-                                                        "instagram",
-                                                        "youtube"
-                                                    ]
+                                                        "required": [
+                                                            "platform",
+                                                            "icon",
+                                                            "url",
+                                                            "sort_order",
+                                                            "is_active"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [
@@ -4638,7 +4675,6 @@
                                                 "address",
                                                 "phone",
                                                 "email",
-                                                "map_link",
                                                 "social_links"
                                             ]
                                         }

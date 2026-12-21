@@ -32,6 +32,7 @@
         <form action="{{ route('admin.contact-settings.update') }}" method="POST" class="p-6 space-y-6">
             @csrf
             @method('PUT')
+            <input type="hidden" name="social_links_submitted" value="1">
 
             <!-- SECTION 1: Address, Phone, Email & Map -->
             <div class="space-y-4">
@@ -191,11 +192,41 @@
                     }
                 @endphp
 
+                @if ($errors->has('social_links') || $errors->has('social_links.*'))
+                    <div class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 space-y-1">
+                        <div class="font-bold flex items-center gap-1.5">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span>Please fix the following social media link errors:</span>
+                        </div>
+                        <ul class="list-disc pl-5 space-y-0.5">
+                            @foreach ($errors->get('social_links*') as $fieldErrors)
+                                @foreach ((array) $fieldErrors as $err)
+                                    <li>{{ $err }}</li>
+                                @endforeach
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <div id="social-duplicate-notice" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-1.5 font-medium">
+                        <i class="fas fa-exclamation-triangle text-amber-500"></i>
+                        <span id="social-duplicate-notice-text"></span>
+                    </span>
+                    <button type="button" onclick="this.parentElement.classList.add('hidden')" class="text-amber-700 hover:text-amber-900 font-bold cursor-pointer">&times;</button>
+                </div>
+
                 <!-- Dynamic Repeater Items Container -->
                 <div id="social-links-container" class="space-y-3">
                     @forelse($linksList as $index => $link)
-                        <div class="social-link-item p-4 rounded-xl border border-slate-200 bg-white shadow-2xs relative group hover:border-slate-300 transition-all">
-                            <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100">
+                        @php
+                            $isActive = array_key_exists('is_active', $link)
+                                ? filter_var($link['is_active'], FILTER_VALIDATE_BOOLEAN)
+                                : true;
+                            $sortOrder = $link['sort_order'] ?? $loop->iteration;
+                        @endphp
+                        <div class="social-link-item p-4 rounded-xl border {{ $isActive ? 'border-slate-200 bg-white' : 'border-slate-200/80 bg-slate-50/70 opacity-85' }} shadow-2xs relative group hover:border-slate-300 transition-all">
+                            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-100">
                                 <div class="flex items-center gap-2">
                                     <span class="social-link-badge-num text-[11px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
                                         <i class="fas fa-grip-vertical text-slate-300 text-xs"></i>
@@ -204,26 +235,39 @@
                                     <span class="platform-display-badge px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
                                         {{ !empty($link['platform']) ? $link['platform'] : 'Custom Link' }}
                                     </span>
+                                    <span class="status-display-badge px-2 py-0.5 rounded-md text-[10px] font-bold {{ $isActive ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-200 text-slate-600 border border-slate-300' }}">
+                                        {{ $isActive ? 'Active' : 'Inactive' }}
+                                    </span>
                                 </div>
-                                <button type="button" class="remove-social-link-btn text-slate-400 hover:text-red-600 text-xs font-bold px-2 py-1 rounded-lg hover:bg-red-50 transition-colors inline-flex items-center gap-1 cursor-pointer">
-                                    <i class="bi bi-trash3 text-xs"></i>
-                                    <span>Remove</span>
-                                </button>
+                                <div class="flex items-center gap-3">
+                                    <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                                        <input type="hidden" name="social_links[{{ $index }}][is_active]" value="0" class="social-active-hidden">
+                                        <input type="checkbox" name="social_links[{{ $index }}][is_active]" value="1" {{ $isActive ? 'checked' : '' }} class="social-active-checkbox rounded border-slate-300 text-jrs-navy focus:ring-jrs-navy">
+                                        <span>Active</span>
+                                    </label>
+                                    <button type="button" class="remove-social-link-btn text-slate-400 hover:text-red-600 text-xs font-bold px-2 py-1 rounded-lg hover:bg-red-50 transition-colors inline-flex items-center gap-1 cursor-pointer">
+                                        <i class="bi bi-trash3 text-xs"></i>
+                                        <span>Remove</span>
+                                    </button>
+                                </div>
                             </div>
 
                             <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
                                 <!-- Feature Type (Platform) -->
-                                <div class="md:col-span-4">
+                                <div class="md:col-span-3">
                                     <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
                                         Feature Type (Platform) <span class="text-red-500">*</span>
                                     </label>
-                                    <input type="text" 
-                                           list="platform-options" 
-                                           name="social_links[{{ $index }}][platform]" 
-                                           required 
-                                           value="{{ $link['platform'] ?? '' }}" 
-                                           placeholder="e.g. Facebook, Instagram, YouTube" 
+                                    <input type="text"
+                                           list="platform-options"
+                                           name="social_links[{{ $index }}][platform]"
+                                           required
+                                           value="{{ $link['platform'] ?? '' }}"
+                                           placeholder="e.g. Facebook, Instagram, YouTube"
                                            class="platform-input w-full px-3 py-2 rounded-xl text-xs border border-slate-200 text-slate-800 focus:border-jrs-navy focus:ring-1 focus:ring-jrs-navy outline-none bg-slate-50/50 font-semibold transition-all">
+                                    @error("social_links.{$index}.platform")
+                                        <p class="text-[11px] text-red-600 mt-1">{{ $message }}</p>
+                                    @enderror
                                 </div>
 
                                 <!-- Icon Type with Live Preview -->
@@ -235,30 +279,53 @@
                                         <div class="w-9 h-9 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-700 text-base shadow-2xs icon-preview shrink-0 transition-all">
                                             <i class="{{ !empty($link['icon']) ? $link['icon'] : 'fas fa-link' }}"></i>
                                         </div>
-                                        <input type="text" 
-                                               name="social_links[{{ $index }}][icon]" 
-                                               value="{{ $link['icon'] ?? 'fas fa-link' }}" 
-                                               placeholder="fab fa-facebook-f" 
+                                        <input type="text"
+                                               name="social_links[{{ $index }}][icon]"
+                                               value="{{ $link['icon'] ?? 'fas fa-link' }}"
+                                               placeholder="fab fa-facebook-f"
                                                class="social-icon-input w-full px-2.5 py-2 rounded-xl text-xs border border-slate-200 font-mono text-slate-800 focus:border-jrs-navy focus:ring-1 focus:ring-jrs-navy outline-none bg-slate-50/50 transition-all">
                                     </div>
                                 </div>
 
                                 <!-- Destination URL -->
-                                <div class="md:col-span-5">
+                                <div class="md:col-span-4">
                                     <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
                                         Channel / Profile URL <span class="text-red-500">*</span>
                                     </label>
-                                    <div class="relative">
-                                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 text-xs">
-                                            <i class="fas fa-link"></i>
-                                        </span>
-                                        <input type="url" 
-                                               name="social_links[{{ $index }}][url]" 
-                                               required 
-                                               value="{{ $link['url'] ?? '' }}" 
-                                               placeholder="https://..." 
-                                               class="social-url-input w-full pl-8 pr-3 py-2 rounded-xl text-xs border border-slate-200 font-mono text-slate-800 focus:border-jrs-navy focus:ring-1 focus:ring-jrs-navy outline-none bg-slate-50/50 transition-all">
+                                    <div class="flex items-center gap-1.5">
+                                        <div class="relative flex-1">
+                                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 text-xs">
+                                                <i class="fas fa-link"></i>
+                                            </span>
+                                            <input type="url"
+                                                   name="social_links[{{ $index }}][url]"
+                                                   required
+                                                   value="{{ $link['url'] ?? '' }}"
+                                                   placeholder="https://..."
+                                                   class="social-url-input w-full pl-8 pr-3 py-2 rounded-xl text-xs border border-slate-200 font-mono text-slate-800 focus:border-jrs-navy focus:ring-1 focus:ring-jrs-navy outline-none bg-slate-50/50 transition-all">
+                                        </div>
+                                        @if(!empty($link['url']) && \App\Models\ContactSetting::isValidHttpUrl($link['url']))
+                                            <a href="{{ $link['url'] }}" target="_blank" rel="noopener noreferrer" title="Open URL in new tab" class="w-9 h-9 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 hover:text-jrs-navy hover:border-slate-300 shrink-0 transition-colors">
+                                                <i class="fas fa-external-link-alt text-xs"></i>
+                                            </a>
+                                        @endif
                                     </div>
+                                    @error("social_links.{$index}.url")
+                                        <p class="text-[11px] text-red-600 mt-1">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                <!-- Display Order -->
+                                <div class="md:col-span-2">
+                                    <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                                        Order
+                                    </label>
+                                    <input type="number"
+                                           min="0"
+                                           max="9999"
+                                           name="social_links[{{ $index }}][sort_order]"
+                                           value="{{ $sortOrder }}"
+                                           class="social-order-input w-full px-3 py-2 rounded-xl text-xs border border-slate-200 font-mono text-slate-800 focus:border-jrs-navy focus:ring-1 focus:ring-jrs-navy outline-none bg-slate-50/50 transition-all">
                                 </div>
                             </div>
                         </div>
@@ -303,28 +370,60 @@ document.addEventListener('DOMContentLoaded', function () {
     const socialLinksContainer = document.getElementById('social-links-container');
     const addSocialLinkBtn = document.getElementById('add-social-link-btn');
 
-    // Default icon and color mapping based on platform name
-    const platformIconMap = {
-        'facebook': { icon: 'fab fa-facebook-f', color: '#1877F2' },
-        'instagram': { icon: 'fab fa-instagram', color: '#E4405F' },
-        'twitter': { icon: 'fab fa-x-twitter', color: '#0f172a' },
-        'x': { icon: 'fab fa-x-twitter', color: '#0f172a' },
-        'x (twitter)': { icon: 'fab fa-x-twitter', color: '#0f172a' },
-        'youtube': { icon: 'fab fa-youtube', color: '#FF0000' },
-        'linkedin': { icon: 'fab fa-linkedin-in', color: '#0A66C2' },
-        'whatsapp': { icon: 'fab fa-whatsapp', color: '#25D366' },
-        'telegram': { icon: 'fab fa-telegram', color: '#229ED9' },
-        'google maps': { icon: 'fas fa-map-marked-alt', color: '#4285F4' },
-        'google': { icon: 'fab fa-google', color: '#4285F4' },
-        'website': { icon: 'fas fa-globe', color: '#4F46E5' },
-    };
+    const duplicateNotice = document.getElementById('social-duplicate-notice');
+    const duplicateNoticeText = document.getElementById('social-duplicate-notice-text');
+
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    function normalizePlatformKey(name) {
+        const key = (name || '').trim().toLowerCase();
+        if (key.includes('facebook')) return 'facebook';
+        if (key.includes('instagram')) return 'instagram';
+        if (key === 'x' || /\bx\b/.test(key) || key.includes('twitter')) return 'twitter';
+        if (key.includes('youtube')) return 'youtube';
+        if (key.includes('linkedin')) return 'linkedin';
+        return key;
+    }
 
     function getPlatformMeta(name) {
         const key = (name || '').trim().toLowerCase();
-        for (const [k, v] of Object.entries(platformIconMap)) {
-            if (key.includes(k)) return v;
-        }
+        if (key.includes('facebook')) return { icon: 'fab fa-facebook-f', color: '#1877F2' };
+        if (key.includes('instagram')) return { icon: 'fab fa-instagram', color: '#E4405F' };
+        if (key === 'x' || /\bx\b/.test(key) || key.includes('twitter')) return { icon: 'fab fa-x-twitter', color: '#0f172a' };
+        if (key.includes('youtube')) return { icon: 'fab fa-youtube', color: '#FF0000' };
+        if (key.includes('linkedin')) return { icon: 'fab fa-linkedin-in', color: '#0A66C2' };
+        if (key.includes('whatsapp')) return { icon: 'fab fa-whatsapp', color: '#25D366' };
+        if (key.includes('telegram')) return { icon: 'fab fa-telegram', color: '#229ED9' };
+        if (key.includes('google maps') || key.includes('maps')) return { icon: 'fas fa-map-marked-alt', color: '#4285F4' };
+        if (key.includes('google')) return { icon: 'fab fa-google', color: '#4285F4' };
+        if (key.includes('website')) return { icon: 'fas fa-globe', color: '#4F46E5' };
         return { icon: 'fas fa-link', color: '#475569' };
+    }
+
+    function showDuplicateWarning(message) {
+        if (!duplicateNotice || !duplicateNoticeText) return;
+        duplicateNoticeText.textContent = message;
+        duplicateNotice.classList.remove('hidden');
+    }
+
+    function findExistingPlatformItem(platform) {
+        const targetKey = normalizePlatformKey(platform);
+        if (!targetKey) return null;
+
+        for (const item of socialLinksContainer.querySelectorAll('.social-link-item')) {
+            const input = item.querySelector('.platform-input');
+            if (input && normalizePlatformKey(input.value) === targetKey) {
+                return item;
+            }
+        }
+        return null;
     }
 
     function reindexSocialLinks() {
@@ -353,14 +452,33 @@ document.addEventListener('DOMContentLoaded', function () {
             const platformInput = item.querySelector('.platform-input');
             const iconInput = item.querySelector('.social-icon-input');
             const urlInput = item.querySelector('.social-url-input');
+            const orderInput = item.querySelector('.social-order-input');
+            const activeHidden = item.querySelector('.social-active-hidden');
+            const activeCheckbox = item.querySelector('.social-active-checkbox');
 
             if (platformInput) platformInput.name = `social_links[${index}][platform]`;
             if (iconInput) iconInput.name = `social_links[${index}][icon]`;
             if (urlInput) urlInput.name = `social_links[${index}][url]`;
+            if (orderInput) orderInput.name = `social_links[${index}][sort_order]`;
+            if (activeHidden) activeHidden.name = `social_links[${index}][is_active]`;
+            if (activeCheckbox) activeCheckbox.name = `social_links[${index}][is_active]`;
         });
     }
 
     function addSocialLink(platform = '', icon = '', url = '') {
+        if (duplicateNotice) duplicateNotice.classList.add('hidden');
+
+        if (platform) {
+            const existing = findExistingPlatformItem(platform);
+            if (existing) {
+                showDuplicateWarning(`${platform} is already added. Update the existing channel below instead of creating a duplicate.`);
+                const urlInput = existing.querySelector('.social-url-input');
+                if (urlInput) urlInput.focus();
+                existing.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+        }
+
         const noMsg = document.getElementById('no-links-msg');
         if (noMsg) noMsg.remove();
 
@@ -372,35 +490,50 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         const index = socialLinksContainer.querySelectorAll('.social-link-item').length;
+        const nextOrder = index + 1;
+        const safePlatform = escapeHtml(platform);
+        const safeIcon = escapeHtml(icon);
+        const safeUrl = escapeHtml(url);
+
         const itemHtml = `
             <div class="social-link-item p-4 rounded-xl border border-slate-200 bg-white shadow-2xs relative group hover:border-slate-300 transition-all">
-                <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-100">
                     <div class="flex items-center gap-2">
                         <span class="social-link-badge-num text-[11px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
                             <i class="fas fa-grip-vertical text-slate-300 text-xs"></i>
-                            Social Channel #${index + 1}
+                            Social Channel #${nextOrder}
                         </span>
                         <span class="platform-display-badge px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
-                            ${platform || 'Custom Link'}
+                            ${safePlatform || 'Custom Link'}
+                        </span>
+                        <span class="status-display-badge px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Active
                         </span>
                     </div>
-                    <button type="button" class="remove-social-link-btn text-slate-400 hover:text-red-600 text-xs font-bold px-2 py-1 rounded-lg hover:bg-red-50 transition-colors inline-flex items-center gap-1 cursor-pointer">
-                        <i class="bi bi-trash3 text-xs"></i>
-                        <span>Remove</span>
-                    </button>
+                    <div class="flex items-center gap-3">
+                        <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                            <input type="hidden" name="social_links[${index}][is_active]" value="0" class="social-active-hidden">
+                            <input type="checkbox" name="social_links[${index}][is_active]" value="1" checked class="social-active-checkbox rounded border-slate-300 text-jrs-navy focus:ring-jrs-navy">
+                            <span>Active</span>
+                        </label>
+                        <button type="button" class="remove-social-link-btn text-slate-400 hover:text-red-600 text-xs font-bold px-2 py-1 rounded-lg hover:bg-red-50 transition-colors inline-flex items-center gap-1 cursor-pointer">
+                            <i class="bi bi-trash3 text-xs"></i>
+                            <span>Remove</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
-                    <div class="md:col-span-4">
+                    <div class="md:col-span-3">
                         <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
                             Feature Type (Platform) <span class="text-red-500">*</span>
                         </label>
-                        <input type="text" 
-                               list="platform-options" 
-                               name="social_links[${index}][platform]" 
-                               required 
-                               value="${platform}" 
-                               placeholder="e.g. Facebook, Instagram, YouTube" 
+                        <input type="text"
+                               list="platform-options"
+                               name="social_links[${index}][platform]"
+                               required
+                               value="${safePlatform}"
+                               placeholder="e.g. Facebook, Instagram, YouTube"
                                class="platform-input w-full px-3 py-2 rounded-xl text-xs border border-slate-200 text-slate-800 focus:border-jrs-navy focus:ring-1 focus:ring-jrs-navy outline-none bg-slate-50/50 font-semibold transition-all">
                     </div>
 
@@ -410,17 +543,17 @@ document.addEventListener('DOMContentLoaded', function () {
                         </label>
                         <div class="flex items-center gap-2">
                             <div class="w-9 h-9 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-700 text-base shadow-2xs icon-preview shrink-0 transition-all">
-                                <i class="${icon}"></i>
+                                <i class="${safeIcon}"></i>
                             </div>
-                            <input type="text" 
-                                   name="social_links[${index}][icon]" 
-                                   value="${icon}" 
-                                   placeholder="fab fa-facebook-f" 
+                            <input type="text"
+                                   name="social_links[${index}][icon]"
+                                   value="${safeIcon}"
+                                   placeholder="fab fa-facebook-f"
                                    class="social-icon-input w-full px-2.5 py-2 rounded-xl text-xs border border-slate-200 font-mono text-slate-800 focus:border-jrs-navy focus:ring-1 focus:ring-jrs-navy outline-none bg-slate-50/50 transition-all">
                         </div>
                     </div>
 
-                    <div class="md:col-span-5">
+                    <div class="md:col-span-4">
                         <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
                             Channel / Profile URL <span class="text-red-500">*</span>
                         </label>
@@ -428,13 +561,25 @@ document.addEventListener('DOMContentLoaded', function () {
                             <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 text-xs">
                                 <i class="fas fa-link"></i>
                             </span>
-                            <input type="url" 
-                                   name="social_links[${index}][url]" 
-                                   required 
-                                   value="${url}" 
-                                   placeholder="https://..." 
+                            <input type="url"
+                                   name="social_links[${index}][url]"
+                                   required
+                                   value="${safeUrl}"
+                                   placeholder="https://..."
                                    class="social-url-input w-full pl-8 pr-3 py-2 rounded-xl text-xs border border-slate-200 font-mono text-slate-800 focus:border-jrs-navy focus:ring-1 focus:ring-jrs-navy outline-none bg-slate-50/50 transition-all">
                         </div>
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                            Order
+                        </label>
+                        <input type="number"
+                               min="0"
+                               max="9999"
+                               name="social_links[${index}][sort_order]"
+                               value="${nextOrder}"
+                               class="social-order-input w-full px-3 py-2 rounded-xl text-xs border border-slate-200 font-mono text-slate-800 focus:border-jrs-navy focus:ring-1 focus:ring-jrs-navy outline-none bg-slate-50/50 transition-all">
                     </div>
                 </div>
             </div>
@@ -468,6 +613,26 @@ document.addEventListener('DOMContentLoaded', function () {
             if (item) {
                 item.remove();
                 reindexSocialLinks();
+            }
+        }
+    });
+
+    // Active/Inactive badge toggle
+    socialLinksContainer.addEventListener('change', function (e) {
+        if (e.target.classList.contains('social-active-checkbox')) {
+            const item = e.target.closest('.social-link-item');
+            const badge = item ? item.querySelector('.status-display-badge') : null;
+            const active = e.target.checked;
+            if (badge) {
+                badge.textContent = active ? 'Active' : 'Inactive';
+                badge.className = active
+                    ? 'status-display-badge px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    : 'status-display-badge px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-200 text-slate-600 border border-slate-300';
+            }
+            if (item) {
+                item.classList.toggle('opacity-85', !active);
+                item.classList.toggle('bg-slate-50/70', !active);
+                item.classList.toggle('bg-white', active);
             }
         }
     });

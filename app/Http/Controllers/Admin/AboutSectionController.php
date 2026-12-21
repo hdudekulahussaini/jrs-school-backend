@@ -29,8 +29,7 @@ class AboutSectionController extends Controller
                 $q->where('title', 'like', "%{$search}%")
                   ->orWhere('tagline', 'like', "%{$search}%")
                   ->orWhere('title_highlight', 'like', "%{$search}%")
-                  ->orWhere('description_p1', 'like', "%{$search}%")
-                  ->orWhere('video_title', 'like', "%{$search}%");
+                  ->orWhere('description_p1', 'like', "%{$search}%");
             });
         }
 
@@ -58,27 +57,6 @@ class AboutSectionController extends Controller
     {
         $validated = $request->validated();
         $validated['is_active'] = $request->has('is_active') ? (bool)$request->is_active : true;
-
-        $uploadPath = public_path('uploads/about');
-        if (!file_exists($uploadPath)) {
-            mkdir($uploadPath, 0755, true);
-        }
-
-        if ($request->hasFile('image_1_file')) {
-            $file1 = $request->file('image_1_file');
-            $name1 = 'students_' . time() . '.' . $file1->getClientOriginalExtension();
-            $file1->move($uploadPath, $name1);
-            $validated['image_1_url'] = url('uploads/about/' . $name1);
-        }
-
-        if ($request->hasFile('image_2_file')) {
-            $file2 = $request->file('image_2_file');
-            $name2 = 'campus_' . time() . '.' . $file2->getClientOriginalExtension();
-            $file2->move($uploadPath, $name2);
-            $validated['image_2_url'] = url('uploads/about/' . $name2);
-        }
-
-        unset($validated['image_1_file'], $validated['image_2_file']);
 
         // If marked active, make others inactive
         if ($validated['is_active']) {
@@ -119,27 +97,6 @@ class AboutSectionController extends Controller
         $about = AboutSection::findOrFail($id);
         $validated = $request->validated();
         $validated['is_active'] = $request->has('is_active') ? (bool)$request->is_active : true;
-
-        $uploadPath = public_path('uploads/about');
-        if (!file_exists($uploadPath)) {
-            mkdir($uploadPath, 0755, true);
-        }
-
-        if ($request->hasFile('image_1_file')) {
-            $file1 = $request->file('image_1_file');
-            $name1 = 'students_' . time() . '.' . $file1->getClientOriginalExtension();
-            $file1->move($uploadPath, $name1);
-            $validated['image_1_url'] = url('uploads/about/' . $name1);
-        }
-
-        if ($request->hasFile('image_2_file')) {
-            $file2 = $request->file('image_2_file');
-            $name2 = 'campus_' . time() . '.' . $file2->getClientOriginalExtension();
-            $file2->move($uploadPath, $name2);
-            $validated['image_2_url'] = url('uploads/about/' . $name2);
-        }
-
-        unset($validated['image_1_file'], $validated['image_2_file']);
 
         if ($validated['is_active']) {
             AboutSection::where('id', '!=', $id)->update(['is_active' => false]);

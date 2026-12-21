@@ -52,7 +52,7 @@ class HomeStatSeeder extends Seeder
         ];
 
         foreach ($stats as $stat) {
-            HomeStat::updateOrCreate(
+            HomeStat::firstOrCreate(
                 ['title' => $stat['title']],
                 $stat
             );

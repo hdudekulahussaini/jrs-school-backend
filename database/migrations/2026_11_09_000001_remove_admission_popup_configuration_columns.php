@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     private array $removedColumns = [
-        'is_active',
         'badge_text',
         'cbse_affiliation_text',
         'school_name',

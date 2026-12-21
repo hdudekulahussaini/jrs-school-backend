@@ -279,7 +279,7 @@
 
             <!-- Academics Page Dropdown -->
             @php
-                $isAcademicsActive = request()->routeIs('admin.academic-journeys.*');
+                $isAcademicsActive = request()->routeIs('admin.academic-journeys.*') || request()->routeIs('admin.courses-offered.*');
             @endphp
             <div class="space-y-1">
                 <button type="button" 
@@ -297,6 +297,16 @@
                     <a href="{{ route('admin.academic-journeys.index') }}" class="flex items-center gap-2.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors {{ request()->routeIs('admin.academic-journeys.*') ? 'bg-jrs-red text-white font-semibold shadow-xs' : 'text-white/70 hover:text-white hover:bg-white/10' }}">
                         <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.academic-journeys.*') ? 'bg-white ring-2 ring-white/30' : 'bg-white/40' }}"></span>
                         <span>Academic Journeys</span>
+                    </a>
+
+                    <a href="{{ route('admin.courses-offered.index') }}" class="flex items-center gap-2.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors {{ request()->routeIs('admin.courses-offered.*') && !request()->routeIs('admin.courses-offered.settings.*') ? 'bg-jrs-red text-white font-semibold shadow-xs' : 'text-white/70 hover:text-white hover:bg-white/10' }}">
+                        <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.courses-offered.*') && !request()->routeIs('admin.courses-offered.settings.*') ? 'bg-white ring-2 ring-white/30' : 'bg-white/40' }}"></span>
+                        <span>Courses Offered</span>
+                    </a>
+
+                    <a href="{{ route('admin.courses-offered.settings.index') }}" class="flex items-center gap-2.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors {{ request()->routeIs('admin.courses-offered.settings.*') ? 'bg-jrs-red text-white font-semibold shadow-xs' : 'text-white/70 hover:text-white hover:bg-white/10' }}">
+                        <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.courses-offered.settings.*') ? 'bg-white ring-2 ring-white/30' : 'bg-white/40' }}"></span>
+                        <span>Courses Settings</span>
                     </a>
                 </div>
             </div>

@@ -61,7 +61,7 @@ class AdmissionCriterionSeeder extends Seeder
         ];
 
         foreach ($criteria as $item) {
-            AdmissionCriterion::updateOrCreate(
+            AdmissionCriterion::firstOrCreate(
                 ['step_number' => $item['step_number']],
                 $item
             );

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AboutApiController;
 use App\Http\Controllers\Api\AcademicJourneyApiController;
 use App\Http\Controllers\Api\AcademicProgramApiController;
+use App\Http\Controllers\Api\CoursesOfferedApiController;
 use App\Http\Controllers\Api\BeyondClassroomApiController;
 use App\Http\Controllers\Api\CareerApiController;
 use App\Http\Controllers\Api\FacilityApiController;
@@ -63,6 +64,9 @@ Route::get('/academic-programs', [AcademicProgramApiController::class, 'getActiv
 
 // Academics Page (Academic Journeys) GET Endpoint (Read-Only GET for React site)
 Route::get('/academic-journeys', [AcademicJourneyApiController::class, 'index']);
+
+// Courses Offered (Classes & Intermediate Streams + Section Settings) GET Endpoint
+Route::get('/courses-offered', [CoursesOfferedApiController::class, 'index']);
 
 // About JRS Homepage Section GET Endpoint
 Route::get('/about', [AboutApiController::class, 'getAbout']);
@@ -144,11 +148,11 @@ Route::get('/admission-popup', [AdmissionPopupApiController::class, 'getPopup'])
 
 // Contact Us & Campus Location
 Route::get('/contact', [ContactApiController::class, 'index']);
-Route::post('/contact/inquiry', [ContactApiController::class, 'storeInquiry']);
+Route::post('/contact/inquiry', [ContactApiController::class, 'storeInquiry'])->middleware('throttle:10,1');
 Route::get('/contact/grades', [ContactApiController::class, 'grades']);
 
 // Admission Form Enquiries (Submission & Options)
-Route::post('/admission-enquiries', [AdmissionEnquiryApiController::class, 'store']);
+Route::post('/admission-enquiries', [AdmissionEnquiryApiController::class, 'store'])->middleware('throttle:10,1');
 Route::get('/admission-enquiries/options', [AdmissionEnquiryApiController::class, 'options']);
 
 // Breadcrumb Banners Endpoint (Single Read-Only API)

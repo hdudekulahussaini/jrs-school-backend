@@ -214,7 +214,7 @@ class MandatoryDisclosureSeeder extends Seeder
                 $entry['file_url'] = null;
             }
 
-            MandatoryDisclosure::updateOrCreate(
+            MandatoryDisclosure::firstOrCreate(
                 [
                     'category' => $entry['category'],
                     's_no'     => $entry['s_no'],

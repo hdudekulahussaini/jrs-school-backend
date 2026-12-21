@@ -58,7 +58,7 @@ class AcademicProgramSeeder extends Seeder
         ];
 
         foreach ($programs as $prog) {
-            AcademicProgram::updateOrCreate(
+            AcademicProgram::firstOrCreate(
                 ['title' => $prog['title']],
                 $prog
             );

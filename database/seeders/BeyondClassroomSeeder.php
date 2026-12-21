@@ -119,7 +119,7 @@ class BeyondClassroomSeeder extends Seeder
         BeyondClassroom::whereIn('title', ['Sports', 'Science & Activities'])->delete();
 
         foreach ($activities as $act) {
-            BeyondClassroom::updateOrCreate(
+            BeyondClassroom::firstOrCreate(
                 ['title' => $act['title']],
                 $act
             );

@@ -3,6 +3,8 @@
 use App\Http\Controllers\Admin\AboutSectionController;
 use App\Http\Controllers\Admin\AcademicJourneyController;
 use App\Http\Controllers\Admin\AcademicProgramController;
+use App\Http\Controllers\Admin\CoursesOfferedItemController;
+use App\Http\Controllers\Admin\CoursesOfferedSettingController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\BeyondClassroomController;
 use App\Http\Controllers\Admin\BeyondClassroomCtaController;
@@ -65,7 +67,7 @@ Route::get('/', function () {
 
 // Authentication Routes (Only /admin/login exists)
 Route::get('/admin/login', [AdminAuthController::class, 'showLogin'])->name('login');
-Route::post('/admin/login', [AdminAuthController::class, 'login'])->name('admin.login.submit');
+Route::post('/admin/login', [AdminAuthController::class, 'login'])->middleware('throttle:5,1')->name('admin.login.submit');
 Route::post('/admin/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
 
 // Swagger API Documentation (http://127.0.0.1:8000/swagger)
@@ -196,6 +198,12 @@ Route::prefix('admin')->middleware(['auth'])->group(function () {
     // Academics Page (Academic Journeys) Full CRUD Resource
     Route::resource('/academic-journeys', AcademicJourneyController::class)->except(['show'])->names('admin.academic-journeys');
     Route::post('/academic-journeys/{id}/toggle', [AcademicJourneyController::class, 'toggle'])->name('admin.academic-journeys.toggle');
+
+    // Courses Offered (Classes & Intermediate Streams + Section Settings)
+    Route::get('/courses-offered/settings', [CoursesOfferedSettingController::class, 'index'])->name('admin.courses-offered.settings.index');
+    Route::put('/courses-offered/settings', [CoursesOfferedSettingController::class, 'update'])->name('admin.courses-offered.settings.update');
+    Route::post('/courses-offered/{id}/toggle', [CoursesOfferedItemController::class, 'toggle'])->name('admin.courses-offered.toggle');
+    Route::resource('/courses-offered', CoursesOfferedItemController::class)->except(['show'])->names('admin.courses-offered');
 
     // Beyond Classroom Full CRUD Resource
     Route::resource('/beyond-classrooms', BeyondClassroomController::class)->names('admin.beyond-classrooms');

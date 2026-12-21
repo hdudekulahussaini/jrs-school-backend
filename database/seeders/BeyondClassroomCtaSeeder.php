@@ -12,7 +12,7 @@ class BeyondClassroomCtaSeeder extends Seeder
      */
     public function run(): void
     {
-        BeyondClassroomCta::updateOrCreate(
+        BeyondClassroomCta::firstOrCreate(
             ['id' => 1],
             [
                 'badge' => 'Admissions Open 2026-27',

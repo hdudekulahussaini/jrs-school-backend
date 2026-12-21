@@ -12,7 +12,7 @@ class AdmissionHeroSeeder extends Seeder
      */
     public function run(): void
     {
-        AdmissionHero::updateOrCreate(
+        AdmissionHero::firstOrCreate(
             ['id' => 1],
             [
                 'location_tag'  => 'NARAPALLY, HYDERABAD',

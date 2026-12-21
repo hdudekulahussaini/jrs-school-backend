@@ -35,7 +35,6 @@ class AdmissionEnquiryApiController extends Controller
         // Safely dispatch admin notification email without breaking the enquiry submission
         try {
             $recipient = config('mail.admission_notification_email')
-                ?: env('ADMISSION_NOTIFICATION_EMAIL')
                 ?: ContactSetting::first()?->email
                 ?: 'Jrsinternationalschool6@gmail.com';
 

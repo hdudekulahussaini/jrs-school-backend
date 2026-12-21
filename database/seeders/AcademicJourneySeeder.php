@@ -81,7 +81,7 @@ class AcademicJourneySeeder extends Seeder
         ];
 
         foreach ($journeys as $item) {
-            AcademicJourney::updateOrCreate(
+            AcademicJourney::firstOrCreate(
                 ['title' => $item['title']],
                 $item
             );

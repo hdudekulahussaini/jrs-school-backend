@@ -12,8 +12,6 @@ class FacilitySeeder extends Seeder
      */
     public function run(): void
     {
-        Facility::truncate();
-
         $amenities = [
             [
                 'title' => 'Athletics Track, Swimming Pool and Meditation Hall',
@@ -82,7 +80,10 @@ class FacilitySeeder extends Seeder
         ];
 
         foreach ($amenities as $item) {
-            Facility::create($item);
+            Facility::firstOrCreate(
+                ['title' => $item['title']],
+                $item
+            );
         }
     }
 }

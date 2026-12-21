@@ -14,66 +14,11 @@ use Illuminate\Support\Str;
 class BreadcrumbBannerController extends Controller
 {
     /**
-     * Normalize legacy slugs and clean up non-header pages.
+     * Normalize legacy slugs (read-safe helper kept free of DDL/drops).
      */
     protected function ensureTableExists(): void
     {
-        // Migrate legacy slugs and remove non-header pages if present
-        if (Schema::hasTable('breadcrumb_banners')) {
-            BreadcrumbBanner::where('page_slug', 'principals-message')->update(['page_slug' => 'principal', 'page_name' => 'Principal']);
-            BreadcrumbBanner::where('page_slug', 'chairmans-message')->update(['page_slug' => 'chairman', 'page_name' => 'Chairman of JRS']);
-            BreadcrumbBanner::where('page_slug', 'amenities')->update(['page_slug' => 'facilities', 'page_name' => 'Amenities']);
-            BreadcrumbBanner::where('page_slug', 'beyond-classroom')->update(['page_slug' => 'beyond', 'page_name' => 'Beyond Classroom']);
-            BreadcrumbBanner::where('page_slug', 'news-media')->update(['page_slug' => 'media', 'page_name' => 'Media']);
-            BreadcrumbBanner::whereIn('page_slug', ['gallery-videos', 'gallery/videos', 'video-gallery', 'create-life-skills'])->update(['page_slug' => 'videos', 'page_name' => 'Videos']);
-
-            // Keep strictly only supported header navigation pages
-            $supportedSlugs = collect(BreadcrumbBanner::supportedPages())->pluck('slug')->toArray();
-            BreadcrumbBanner::whereNotIn('page_slug', $supportedSlugs)->delete();
-
-            // Auto-create default banners for newly added navigation pages if not already present
-            foreach (['videos', 'events'] as $autoSlug) {
-                if (!BreadcrumbBanner::where('page_slug', $autoSlug)->exists()) {
-                    $pageConfig = collect(BreadcrumbBanner::supportedPages())->firstWhere('slug', $autoSlug);
-                    if ($pageConfig) {
-                        BreadcrumbBanner::create([
-                            'page_name' => $pageConfig['name'],
-                            'page_slug' => $pageConfig['slug'],
-                            'breadcrumb_title' => $pageConfig['breadcrumb_title'],
-                            'title' => $pageConfig['title'],
-                            'highlighted_title' => $pageConfig['highlighted_title'],
-                        ]);
-                    }
-                }
-            }
-        }
-
-        // Drop subtitle, description, buttons, sort_order, and is_active columns from table if they exist
-        if (Schema::hasTable('breadcrumb_banners')) {
-            $columns = [
-                'subtitle',
-                'description',
-                'primary_button_text',
-                'primary_button_url',
-                'secondary_button_text',
-                'secondary_button_url',
-                'sort_order',
-                'is_active',
-            ];
-
-            $columnsToDrop = [];
-            foreach ($columns as $col) {
-                if (Schema::hasColumn('breadcrumb_banners', $col)) {
-                    $columnsToDrop[] = $col;
-                }
-            }
-
-            if (!empty($columnsToDrop)) {
-                Schema::table('breadcrumb_banners', function (\Illuminate\Database\Schema\Blueprint $table) use ($columnsToDrop) {
-                    $table->dropColumn($columnsToDrop);
-                });
-            }
-        }
+        // Schema cleanup is handled exclusively by database migrations.
     }
 
     /**

@@ -12,7 +12,7 @@ class AdmissionBannerSeeder extends Seeder
      */
     public function run(): void
     {
-        AdmissionBanner::updateOrCreate(
+        AdmissionBanner::firstOrCreate(
             ['id' => 1],
             [
                 'title' => 'Give Your Child A Strong Foundation',

@@ -81,7 +81,6 @@ class ContactApiController extends Controller
         // Safely dispatch admin notification and user acknowledgement emails
         try {
             $adminRecipient = config('mail.contact_notification_email')
-                ?: env('CONTACT_NOTIFICATION_EMAIL')
                 ?: ContactSetting::first()?->email
                 ?: 'Jrsinternationalschool6@gmail.com';
 

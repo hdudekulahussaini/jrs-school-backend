@@ -12,8 +12,6 @@ class PtaMemberSeeder extends Seeder
      */
     public function run(): void
     {
-        PtaMember::truncate();
-
         $members = [
             [
                 'name' => 'Mrs. Jagadishwari Nataraj',
@@ -95,15 +93,19 @@ class PtaMemberSeeder extends Seeder
         ];
 
         foreach ($members as $m) {
-            PtaMember::create([
-                'name' => $m['name'],
-                'designation' => $m['designation'],
-                'address' => $m['address'],
-                'phone' => $m['phone'],
-                'image_path' => null,
-                'sort_order' => $m['sort_order'],
-                'is_active' => true,
-            ]);
+            PtaMember::firstOrCreate(
+                [
+                    'name' => $m['name'],
+                    'phone' => $m['phone'],
+                ],
+                [
+                    'designation' => $m['designation'],
+                    'address' => $m['address'],
+                    'image_path' => null,
+                    'sort_order' => $m['sort_order'],
+                    'is_active' => true,
+                ]
+            );
         }
     }
 }

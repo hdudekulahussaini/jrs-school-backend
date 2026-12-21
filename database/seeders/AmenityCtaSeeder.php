@@ -12,7 +12,7 @@ class AmenityCtaSeeder extends Seeder
      */
     public function run(): void
     {
-        AmenityCta::updateOrCreate(
+        AmenityCta::firstOrCreate(
             ['id' => 1],
             [
                 'badge' => 'JOIN THE JRS JOURNEY',

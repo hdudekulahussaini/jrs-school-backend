@@ -32,7 +32,7 @@ class BreadcrumbBannerSeeder extends Seeder
             $stats = $pageData['stats'] ?? [];
             unset($pageData['stats']);
 
-            $banner = BreadcrumbBanner::updateOrCreate(
+            $banner = BreadcrumbBanner::firstOrCreate(
                 ['page_slug' => $pageData['slug']],
                 [
                     'page_name' => $pageData['name'],

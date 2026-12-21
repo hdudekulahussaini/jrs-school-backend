@@ -52,7 +52,7 @@ class AdmissionStepSeeder extends Seeder
         ];
 
         foreach ($steps as $data) {
-            AdmissionStep::updateOrCreate(
+            AdmissionStep::firstOrCreate(
                 ['step_number' => $data['step_number']],
                 $data
             );

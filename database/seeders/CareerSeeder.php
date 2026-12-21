@@ -15,8 +15,8 @@ class CareerSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Seed the Teaching at JRS Overview section (from screenshot)
-        CareerSection::updateOrCreate(
+        // 1. Seed the Teaching at JRS Overview section (preserve existing admin content)
+        CareerSection::firstOrCreate(
             ['id' => 1],
             [
                 'badge' => 'TEACHING AT JRS',
@@ -31,8 +31,7 @@ class CareerSeeder extends Seeder
             ]
         );
 
-        // 2. Seed Work Culture & Benefits items (from Why Join JRS? screenshot)
-        CareerBenefit::truncate();
+        // 2. Seed Work Culture & Benefits items (preserve existing admin content)
 
         $benefits = [
             [
@@ -70,11 +69,14 @@ class CareerSeeder extends Seeder
         ];
 
         foreach ($benefits as $benefit) {
-            CareerBenefit::create($benefit);
+            CareerBenefit::firstOrCreate(
+                ['title' => $benefit['title']],
+                $benefit
+            );
         }
 
-        // 3. Seed Career Opportunities & How To Apply section (from screenshot)
-        CareerOpportunity::updateOrCreate(
+        // 3. Seed Career Opportunities & How To Apply section (preserve existing admin content)
+        CareerOpportunity::firstOrCreate(
             ['id' => 1],
             [
                 'badge' => 'CAREER OPPORTUNITIES',
@@ -95,8 +97,7 @@ class CareerSeeder extends Seeder
             ]
         );
 
-        // 4. Seed default job openings
-        JobOpening::truncate();
+        // 4. Seed default job openings (preserve existing admin content)
 
         $openings = [
             [
@@ -142,7 +143,10 @@ class CareerSeeder extends Seeder
         ];
 
         foreach ($openings as $opening) {
-            JobOpening::create($opening);
+            JobOpening::firstOrCreate(
+                ['title' => $opening['title']],
+                $opening
+            );
         }
     }
 }

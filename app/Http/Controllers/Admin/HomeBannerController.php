@@ -18,18 +18,6 @@ class HomeBannerController extends Controller
     {
         HomeBanner::ensureTableExists();
 
-        // Clear default pre-populated banner if present
-        $defaultBanners = HomeBanner::where('image_path', 'like', '%home_banner_iit_jee_neet%')->get();
-        foreach ($defaultBanners as $d) {
-            $this->deletePhysicalImage($d->image_path);
-            $d->delete();
-        }
-
-        $defaultFile = public_path('uploads/home_banners/home_banner_iit_jee_neet.png');
-        if (File::exists($defaultFile)) {
-            @File::delete($defaultFile);
-        }
-
         $banner = HomeBanner::first();
 
         return view('admin.home-banners.index', compact('banner'));

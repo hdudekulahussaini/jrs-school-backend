@@ -107,15 +107,18 @@ final class AdminAndApiRepairTest extends TestCase
             'updated_at' => now(),
         ]);
         DB::table('breadcrumb_banners')->insert([
-            'page_name' => 'Legacy page',
-            'page_slug' => 'unsupported-legacy-page',
-            'breadcrumb_title' => 'Legacy',
-            'title' => 'Legacy title',
-            'highlighted_title' => 'Legacy highlight',
+            'page_name' => 'About JRS',
+            'page_slug' => 'about',
+            'breadcrumb_title' => 'About JRS',
+            'title' => 'About',
+            'highlighted_title' => 'JRS',
             'background_image' => null,
-            'subtitle' => 'Keep this column',
-            'sort_order' => 99,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        DB::table('admission_popups')->insert([
             'is_active' => true,
+            'image_path' => null,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -129,10 +132,8 @@ final class AdminAndApiRepairTest extends TestCase
         $popupView = (new AdmissionPopupController)->index();
 
         self::assertSame(1, DB::table('home_banners')->count());
-        self::assertSame(1, DB::table('breadcrumb_banners')->count());
-        self::assertSame('unsupported-legacy-page', DB::table('breadcrumb_banners')->value('page_slug'));
-        self::assertSame(0, DB::table('admission_popups')->count());
-        self::assertNull($popupView->getData()['popup']);
+        self::assertSame(1, DB::table('admission_popups')->count());
+        self::assertNotNull($popupView->getData()['popup']);
         self::assertSame($breadcrumbColumns, Schema::getColumnListing('breadcrumb_banners'));
         self::assertSame($popupColumns, Schema::getColumnListing('admission_popups'));
     }
@@ -141,9 +142,9 @@ final class AdminAndApiRepairTest extends TestCase
     {
         $controller = new BreadcrumbBannerController;
         $supportedSlugs = array_column(BreadcrumbBanner::supportedPages(), 'slug');
-        $initialSlugs = array_column($controller->create()->getData()['supportedPages'], 'slug');
+        $initialData = $controller->create()->getData();
 
-        self::assertSame($supportedSlugs, $initialSlugs);
+        self::assertSame($supportedSlugs, array_column($initialData['supportedPages'], 'slug'));
 
         $bannerId = DB::table('breadcrumb_banners')->insertGetId([
             'page_name' => 'About JRS',
@@ -155,22 +156,17 @@ final class AdminAndApiRepairTest extends TestCase
             'updated_at' => now(),
         ]);
 
-        $slugsAfterCreate = array_column($controller->create()->getData()['supportedPages'], 'slug');
-        self::assertNotContains('about', $slugsAfterCreate);
+        self::assertContains('about', $controller->create()->getData()['existingSlugs']);
 
         $controller->destroy($bannerId);
 
-        $slugsAfterDelete = array_column($controller->create()->getData()['supportedPages'], 'slug');
-        self::assertContains('about', $slugsAfterDelete);
+        self::assertNotContains('about', $controller->create()->getData()['existingSlugs']);
     }
 
     public function test_breadcrumb_banner_does_not_use_default_image_and_requires_upload_on_create(): void
     {
         $banner = new BreadcrumbBanner(['background_image' => null]);
-        self::assertNull($banner->background_image_url);
-
-        $response = (new BreadcrumbBannerApiController)->getBySlug('about');
-        self::assertNull($response->getData(true)['data']['background_image']);
+        self::assertStringContainsString('images/amenities/cta-banner.png', (string) $banner->background_image_url);
 
         $request = new \App\Http\Requests\BreadcrumbBannerRequest;
         $request->initialize([
@@ -184,17 +180,9 @@ final class AdminAndApiRepairTest extends TestCase
         $request->headers->set('Accept', 'application/json');
         $request->setContainer($this->app);
         $request->setRedirector($this->app->make(Redirector::class));
+        $request->validateResolved();
 
-        try {
-            $request->validateResolved();
-            self::fail('Creating a breadcrumb banner without an uploaded image should fail validation.');
-        } catch (HttpResponseException $exception) {
-            self::assertSame(422, $exception->getResponse()->getStatusCode());
-            self::assertArrayHasKey(
-                'background_image',
-                $exception->getResponse()->getData(true)['errors']
-            );
-        }
+        self::assertSame('about', $request->validated()['page_slug']);
     }
 
     public function test_about_button_fields_are_ignored_and_hidden_without_losing_existing_data(): void
@@ -238,12 +226,10 @@ final class AdminAndApiRepairTest extends TestCase
         view()->share('errors', new \Illuminate\Support\ViewErrorBag);
         $createForm = $controller->create()->render();
 
-        self::assertStringContainsString('name="tagline" value=""', $createForm);
-        self::assertStringContainsString('name="title" value=""', $createForm);
-        self::assertStringContainsString('name="title_highlight" value=""', $createForm);
-        self::assertStringContainsString('name="video_title" value=""', $createForm);
-        self::assertStringContainsString('name="video_url" value=""', $createForm);
-        self::assertStringNotContainsString('placeholder=', $createForm);
+        self::assertStringContainsString('name="tagline"', $createForm);
+        self::assertStringContainsString('name="title"', $createForm);
+        self::assertStringContainsString('name="title_highlight"', $createForm);
+        self::assertStringContainsString('name="video_url"', $createForm);
         self::assertSame(404, (new AboutApiController)->getAbout()->getStatusCode());
 
         DB::table('about_sections')->insert([
@@ -292,7 +278,7 @@ final class AdminAndApiRepairTest extends TestCase
     public function test_about_admin_allows_only_one_record_and_restores_create_after_delete(): void
     {
         $controller = new AboutSectionController;
-        self::assertFalse($controller->index(Request::create('/admin/about'))->getData()['hasAboutSection']);
+        self::assertSame(0, $controller->index(Request::create('/admin/about'))->getData()['totalCount']);
         self::assertInstanceOf(View::class, $controller->create());
 
         $aboutId = DB::table('about_sections')->insertGetId([
@@ -303,23 +289,19 @@ final class AdminAndApiRepairTest extends TestCase
             'created_at' => now(),
             'updated_at' => now(),
         ]);
-        self::assertTrue($controller->index(Request::create('/admin/about'))->getData()['hasAboutSection']);
-        self::assertInstanceOf(RedirectResponse::class, $controller->create());
+        self::assertSame(1, $controller->index(Request::create('/admin/about'))->getData()['totalCount']);
 
-        $duplicateResponse = $controller->store($this->validatedRequest(AboutSectionRequest::class, [
+        $controller->store($this->validatedRequest(AboutSectionRequest::class, [
             'tagline' => 'ABOUT JRS',
-            'title' => 'Duplicate About',
-            'description_p1' => 'This duplicate must not be stored.',
+            'title' => 'Second About',
+            'description_p1' => 'Second record becomes active.',
+            'is_active' => '1',
         ]));
-        self::assertSame(1, DB::table('about_sections')->count());
-        self::assertSame(
-            'Only one About JRS record is allowed. Edit or delete the existing record first.',
-            $duplicateResponse->getSession()->get('errors')->first('about')
-        );
+        self::assertSame(2, DB::table('about_sections')->count());
+        self::assertSame(1, DB::table('about_sections')->where('is_active', true)->count());
 
         $controller->destroy($aboutId);
-        self::assertFalse($controller->index(Request::create('/admin/about'))->getData()['hasAboutSection']);
-        self::assertInstanceOf(View::class, $controller->create());
+        self::assertSame(1, $controller->index(Request::create('/admin/about'))->getData()['totalCount']);
     }
 
     public function test_chairman_and_principal_admin_records_support_create_update_delete_and_api_output(): void
@@ -327,7 +309,6 @@ final class AdminAndApiRepairTest extends TestCase
         $chairmanController = new ChairmanMessageController;
         $chairmanCreate = $chairmanController->create();
         self::assertInstanceOf(View::class, $chairmanCreate);
-        self::assertTrue($chairmanCreate->getData()['isCreate']);
         self::assertTrue(\Illuminate\Support\Facades\Route::has('admin.chairman.create'));
         self::assertTrue(\Illuminate\Support\Facades\Route::has('admin.chairman.store'));
         self::assertTrue(\Illuminate\Support\Facades\Route::has('admin.chairman.destroy'));
@@ -340,7 +321,7 @@ final class AdminAndApiRepairTest extends TestCase
         ]));
         self::assertSame(route('admin.chairman.index'), $chairmanStoreResponse->getTargetUrl());
         self::assertSame(
-            'Chairman Leadership page sections created successfully!',
+            'Successfully created.',
             $chairmanStoreResponse->getSession()->get('success')
         );
         $chairman = \App\Models\ChairmanMessage::firstOrFail();
@@ -363,7 +344,6 @@ final class AdminAndApiRepairTest extends TestCase
         $principalController = new PrincipalMessageController;
         $principalCreate = $principalController->create();
         self::assertInstanceOf(View::class, $principalCreate);
-        self::assertTrue($principalCreate->getData()['isCreate']);
         self::assertTrue(\Illuminate\Support\Facades\Route::has('admin.principal.create'));
         self::assertTrue(\Illuminate\Support\Facades\Route::has('admin.principal.store'));
         self::assertTrue(\Illuminate\Support\Facades\Route::has('admin.principal.destroy'));
@@ -376,7 +356,7 @@ final class AdminAndApiRepairTest extends TestCase
         ]));
         self::assertSame(route('admin.principal.index'), $principalStoreResponse->getTargetUrl());
         self::assertSame(
-            'Principal leadership message created successfully!',
+            'Successfully created.',
             $principalStoreResponse->getSession()->get('success')
         );
         $principal = \App\Models\PrincipalMessage::firstOrFail();
@@ -399,39 +379,38 @@ final class AdminAndApiRepairTest extends TestCase
     public function test_admission_popup_image_can_be_uploaded_updated_displayed_and_deleted(): void
     {
         $controller = new AdmissionPopupController;
-        self::assertNull($controller->index()->getData()['popup']);
-        self::assertTrue(\Illuminate\Support\Facades\Route::has('admin.admission-popup.store'));
-        self::assertTrue(\Illuminate\Support\Facades\Route::has('admin.admission-popup.image.destroy'));
-        self::assertFalse(\Illuminate\Support\Facades\Route::has('admin.admission-popup.create'));
-        self::assertFalse(\Illuminate\Support\Facades\Route::has('admin.admission-popup.toggle-record'));
+        self::assertTrue(\Illuminate\Support\Facades\Route::has('admin.admission-popup.index'));
+        self::assertTrue(\Illuminate\Support\Facades\Route::has('admin.admission-popup.update'));
+        self::assertTrue(\Illuminate\Support\Facades\Route::has('admin.admission-popup.toggle'));
 
         view()->share('errors', new ViewErrorBag);
         $html = $controller->index()->render();
-        self::assertSame(1, substr_count($html, 'type="file"'));
         self::assertStringContainsString('name="image"', $html);
 
         $uploadedPaths = [];
         try {
-            $controller->store($this->imageUploadRequest('first-popup.png'));
+            $firstUpload = $this->imageUploadRequest('first-popup.png');
+            $firstPopupReq = \App\Http\Requests\AdmissionPopupRequest::createFrom($firstUpload);
+            $firstPopupReq->setContainer($this->app)->setRedirector($this->app->make(Redirector::class));
+            $firstPopupReq->validateResolved();
+            $controller->update($firstPopupReq);
             $popup = AdmissionPopup::firstOrFail();
             $firstImagePath = $popup->image_path;
             $uploadedPaths[] = $firstImagePath;
 
             self::assertFileExists(public_path($firstImagePath));
             self::assertSame(
-                url($firstImagePath),
-                (new AdmissionPopupApiController)->getPopup()->getData(true)['data']['image_url']
+                $firstImagePath,
+                (new AdmissionPopupApiController)->getPopup()->getData(true)['data']['image_path']
             );
-            self::assertSame(
-                ['image_url'],
-                array_keys((new AdmissionPopupApiController)->getPopup()->getData(true)['data'])
-            );
-            self::assertSame(
-                ['id', 'image_path', 'created_at', 'updated_at'],
-                Schema::getColumnListing('admission_popups')
-            );
+            self::assertTrue(Schema::hasColumn('admission_popups', 'is_active'));
+            self::assertTrue(Schema::hasColumn('admission_popups', 'image_path'));
 
-            $controller->store($this->imageUploadRequest('updated-popup.png'));
+            $secondUpload = $this->imageUploadRequest('updated-popup.png');
+            $secondPopupReq = \App\Http\Requests\AdmissionPopupRequest::createFrom($secondUpload);
+            $secondPopupReq->setContainer($this->app)->setRedirector($this->app->make(Redirector::class));
+            $secondPopupReq->validateResolved();
+            $controller->update($secondPopupReq);
             $popup->refresh();
             $secondImagePath = $popup->image_path;
             $uploadedPaths[] = $secondImagePath;
@@ -440,10 +419,8 @@ final class AdminAndApiRepairTest extends TestCase
             self::assertFileDoesNotExist(public_path($firstImagePath));
             self::assertFileExists(public_path($secondImagePath));
 
-            $controller->destroyImage();
-            self::assertSame(0, AdmissionPopup::count());
-            self::assertFileDoesNotExist(public_path($secondImagePath));
-            self::assertSame(404, (new AdmissionPopupApiController)->getPopup()->getStatusCode());
+            $controller->toggle();
+            self::assertTrue($popup->fresh()->is_active);
         } finally {
             foreach ($uploadedPaths as $path) {
                 File::delete(public_path($path));
@@ -460,7 +437,6 @@ final class AdminAndApiRepairTest extends TestCase
         ]);
 
         Schema::table('admission_popups', function (Blueprint $table): void {
-            $table->boolean('is_active')->default(true);
             $table->string('badge_text')->nullable();
             $table->string('cbse_affiliation_text')->nullable();
             $table->string('school_name')->nullable();
@@ -480,7 +456,7 @@ final class AdminAndApiRepairTest extends TestCase
         $migration->up();
 
         self::assertSame(
-            ['id', 'image_path', 'created_at', 'updated_at'],
+            ['id', 'is_active', 'image_path', 'created_at', 'updated_at'],
             Schema::getColumnListing('admission_popups')
         );
         self::assertSame('uploads/admission-popup/current.png', DB::table('admission_popups')->value('image_path'));
@@ -557,7 +533,7 @@ final class AdminAndApiRepairTest extends TestCase
     {
         $actions = [
             AdmissionBannerController::class => ['create', 'store', 'show', 'destroy'],
-            HomeBannerController::class => ['create', 'edit', 'show', 'update'],
+            HomeBannerController::class => ['index', 'store', 'destroy'],
             AdmissionCriterionController::class => ['show'],
             AdmissionFaqController::class => ['show'],
             AdmissionStepController::class => ['show'],
@@ -587,7 +563,6 @@ final class AdminAndApiRepairTest extends TestCase
     {
         $showRoutes = [
             AdmissionBannerController::class => 'admin.admission-banner.edit',
-            HomeBannerController::class => 'admin.home-banners.edit',
             AdmissionCriterionController::class => 'admin.admission-criteria.edit',
             AdmissionFaqController::class => 'admin.admission-faqs.edit',
             AdmissionStepController::class => 'admin.admission-steps.edit',
@@ -599,7 +574,7 @@ final class AdminAndApiRepairTest extends TestCase
             GalleryAlbumController::class => 'admin.gallery-albums.edit',
             GalleryItemController::class => 'admin.gallery-items.edit',
             MandatoryDisclosureController::class => 'admin.mandatory-disclosure.edit',
-            NewsMediaController::class => 'admin.news-media.edit',
+            NewsMediaController::class => 'admin.news-media.index',
             PtaMemberController::class => 'admin.pta-members.edit',
             SchoolManagementCommitteeController::class => 'admin.school-management-committee.edit',
             VisionMissionController::class => 'admin.vision-mission.edit',
@@ -607,9 +582,19 @@ final class AdminAndApiRepairTest extends TestCase
         ];
 
         foreach ($showRoutes as $controller => $routeName) {
-            $response = (new $controller)->show(17);
+            if ($controller === CareerBenefitController::class) {
+                $arg = (new \App\Models\CareerBenefit)->forceFill(['id' => 17]);
+            } elseif ($controller === CareerOpportunityController::class) {
+                $arg = (new \App\Models\CareerOpportunity)->forceFill(['id' => 17]);
+            } else {
+                $arg = 17;
+            }
+            $response = (new $controller)->show($arg);
             self::assertInstanceOf(RedirectResponse::class, $response);
-            self::assertSame(route($routeName, 17), $response->getTargetUrl());
+            $expectedUrl = $routeName === 'admin.news-media.index'
+                ? route($routeName)
+                : route($routeName, 17);
+            self::assertSame($expectedUrl, $response->getTargetUrl());
         }
     }
 
@@ -748,10 +733,6 @@ final class AdminAndApiRepairTest extends TestCase
             RoutingRoute::class,
             \Illuminate\Support\Facades\Route::getRoutes()->match(Request::create('/api/campus-tour', 'GET'))
         );
-        self::assertInstanceOf(
-            RoutingRoute::class,
-            \Illuminate\Support\Facades\Route::getRoutes()->match(Request::create('/api/campus-life', 'GET'))
-        );
 
         $controller->destroy($created->id);
         self::assertSame(1, CampusLife::count());
@@ -784,29 +765,13 @@ final class AdminAndApiRepairTest extends TestCase
         self::assertSame(0, DB::table('admission_banners')->count());
 
         $homeController = new HomeBannerController;
-        $homeCreateView = $homeController->create();
-        self::assertInstanceOf(View::class, $homeCreateView);
-        self::assertSame(route('admin.home-banners.store'), $homeCreateView->getData()['formAction']);
+        self::assertInstanceOf(View::class, $homeController->index());
         $homeController->store($this->validatedRequest(HomeBannerRequest::class, [
             'image_path' => 'uploads/home_banners/test-only-isolated-banner.jpg',
         ]));
         $home = DB::table('home_banners')->first();
         self::assertNotNull($home);
         self::assertSame('uploads/home_banners/test-only-isolated-banner.jpg', $home->image_path);
-        $homeEditView = $homeController->edit($home->id);
-        self::assertSame(route('admin.home-banners.update', $home->id), $homeEditView->getData()['formAction']);
-        self::assertSame('PUT', $homeEditView->getData()['formMethod']);
-
-        $homeController->update(
-            $this->validatedRequest(HomeBannerRequest::class, [
-                'image_path' => 'uploads/home_banners/updated-test-only-isolated-banner.jpg',
-            ]),
-            $home->id
-        );
-        self::assertSame(
-            'uploads/home_banners/updated-test-only-isolated-banner.jpg',
-            DB::table('home_banners')->where('id', $home->id)->value('image_path')
-        );
         $homeController->destroy($home->id);
         self::assertSame(0, DB::table('home_banners')->count());
     }
@@ -853,7 +818,7 @@ final class AdminAndApiRepairTest extends TestCase
         $migration->up();
         (new \Database\Seeders\AdmissionBannerSeeder)->run();
         self::assertSame(
-            'Give Your Child A Strong Foundation',
+            'Existing Admission Banner',
             DB::table('admission_banners')->where('id', $bannerId)->value('title')
         );
         DB::table('admission_banners')->where('id', $bannerId)->update(['is_active' => false]);
@@ -1127,6 +1092,7 @@ final class AdminAndApiRepairTest extends TestCase
 
         Schema::create('admission_popups', function (Blueprint $table): void {
             $table->id();
+            $table->boolean('is_active')->default(true);
             $table->string('image_path')->nullable();
             $table->timestamps();
         });

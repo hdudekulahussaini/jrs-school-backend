@@ -47,6 +47,7 @@ class DatabaseSeeder extends Seeder
             BreadcrumbBannerSeeder::class,
             MandatoryDisclosureSeeder::class,
             AdmissionPopupSeeder::class,
+            CoursesOfferedSeeder::class,
         ]);
     }
 }

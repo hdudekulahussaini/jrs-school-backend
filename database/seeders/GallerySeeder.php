@@ -14,7 +14,7 @@ class GallerySeeder extends Seeder
     public function run(): void
     {
         // 1. Amphitheatre Open-Air Arena
-        $album1 = GalleryAlbum::updateOrCreate(
+        $album1 = GalleryAlbum::firstOrCreate(
             ['slug' => 'amphitheatre-open-air-arena'],
             [
                 'badge' => 'CAMPUS INFRASTRUCTURE & OPEN AIR ARENA',
@@ -42,7 +42,7 @@ class GallerySeeder extends Seeder
         ];
 
         foreach ($album1Items as $idx => $item) {
-            GalleryItem::updateOrCreate(
+            GalleryItem::firstOrCreate(
                 ['gallery_album_id' => $album1->id, 'sort_order' => $idx + 1],
                 [
                     'caption' => $item['caption'],
@@ -54,7 +54,7 @@ class GallerySeeder extends Seeder
         }
 
         // 2. Feb 17 Annual Day Celebrations 2023-24
-        $album2 = GalleryAlbum::updateOrCreate(
+        $album2 = GalleryAlbum::firstOrCreate(
             ['slug' => 'feb-17-annual-day-celebrations-2023-24'],
             [
                 'badge' => 'ANNUAL DAY HIGHLIGHTS',
@@ -69,7 +69,7 @@ class GallerySeeder extends Seeder
         );
 
         for ($i = 1; $i <= 8; $i++) {
-            GalleryItem::updateOrCreate(
+            GalleryItem::firstOrCreate(
                 ['gallery_album_id' => $album2->id, 'sort_order' => $i],
                 [
                     'caption' => 'Annual Day Celebration Moment #' . $i,
@@ -81,7 +81,7 @@ class GallerySeeder extends Seeder
         }
 
         // 3. Feb 11th Annual Day Celebrations
-        $album3 = GalleryAlbum::updateOrCreate(
+        $album3 = GalleryAlbum::firstOrCreate(
             ['slug' => 'feb-11th-annual-day-celebrations'],
             [
                 'badge' => 'ANNUAL DAY CELEBRATIONS',
@@ -96,7 +96,7 @@ class GallerySeeder extends Seeder
         );
 
         for ($i = 1; $i <= 17; $i++) {
-            GalleryItem::updateOrCreate(
+            GalleryItem::firstOrCreate(
                 ['gallery_album_id' => $album3->id, 'sort_order' => $i],
                 [
                     'caption' => 'Stage Performance #' . $i,
@@ -108,7 +108,7 @@ class GallerySeeder extends Seeder
         }
 
         // 4. Science Experiment & Activities ..
-        $album4 = GalleryAlbum::updateOrCreate(
+        $album4 = GalleryAlbum::firstOrCreate(
             ['slug' => 'science-experiment-activities'],
             [
                 'badge' => 'EXPLORATION & EXPERIMENTS',
@@ -123,7 +123,7 @@ class GallerySeeder extends Seeder
         );
 
         for ($i = 1; $i <= 10; $i++) {
-            GalleryItem::updateOrCreate(
+            GalleryItem::firstOrCreate(
                 ['gallery_album_id' => $album4->id, 'sort_order' => $i],
                 [
                     'caption' => 'Lab & Activity Session #' . $i,
@@ -135,7 +135,7 @@ class GallerySeeder extends Seeder
         }
 
         // 5. Create Life Skills (Videos)
-        $album5 = GalleryAlbum::updateOrCreate(
+        $album5 = GalleryAlbum::firstOrCreate(
             ['slug' => 'create-life-skills'],
             [
                 'badge' => 'LIFELONG EXPERIENTIAL LEARNING',
@@ -149,7 +149,7 @@ class GallerySeeder extends Seeder
             ]
         );
 
-        GalleryItem::updateOrCreate(
+        GalleryItem::firstOrCreate(
             ['gallery_album_id' => $album5->id, 'sort_order' => 1],
             [
                 'caption' => 'Leadership & Team Building Seminar',
@@ -159,7 +159,7 @@ class GallerySeeder extends Seeder
             ]
         );
 
-        GalleryItem::updateOrCreate(
+        GalleryItem::firstOrCreate(
             ['gallery_album_id' => $album5->id, 'sort_order' => 2],
             [
                 'caption' => 'Public Speaking & Debate Workshop',
@@ -170,7 +170,7 @@ class GallerySeeder extends Seeder
         );
 
         // 6. Republic Day Celebrations
-        $album6 = GalleryAlbum::updateOrCreate(
+        $album6 = GalleryAlbum::firstOrCreate(
             ['slug' => 'republic-day-celebrations'],
             [
                 'badge' => 'PATRIOTIC & CULTURAL EVENTS',
@@ -185,7 +185,7 @@ class GallerySeeder extends Seeder
         );
 
         for ($i = 1; $i <= 21; $i++) {
-            GalleryItem::updateOrCreate(
+            GalleryItem::firstOrCreate(
                 ['gallery_album_id' => $album6->id, 'sort_order' => $i],
                 [
                     'caption' => 'Republic Day Parade & Tribute #' . $i,

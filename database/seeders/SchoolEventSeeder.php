@@ -46,7 +46,7 @@ class SchoolEventSeeder extends Seeder
         ];
 
         foreach ($events as $evt) {
-            SchoolEvent::updateOrCreate(
+            SchoolEvent::firstOrCreate(
                 ['title' => $evt['title']],
                 $evt
             );

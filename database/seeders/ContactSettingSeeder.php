@@ -12,7 +12,7 @@ class ContactSettingSeeder extends Seeder
      */
     public function run(): void
     {
-        ContactSetting::updateOrCreate(
+        ContactSetting::firstOrCreate(
             ['id' => 1],
             [
                 'address'       => 'JRS International School, Narapally, Near Uppal Depot, Hyderabad, Telangana',

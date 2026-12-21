@@ -68,7 +68,7 @@ class AdmissionFaqSeeder extends Seeder
         ];
 
         foreach ($faqs as $item) {
-            AdmissionFaq::updateOrCreate(
+            AdmissionFaq::firstOrCreate(
                 ['question' => $item['question']],
                 $item
             );

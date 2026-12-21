@@ -110,7 +110,7 @@ class NewsMediaSeeder extends Seeder
         ];
 
         foreach ($articles as $article) {
-            NewsMedia::updateOrCreate(
+            NewsMedia::firstOrCreate(
                 [
                     'newspaper_name' => $article['newspaper_name'],
                     'published_date' => $article['published_date'],

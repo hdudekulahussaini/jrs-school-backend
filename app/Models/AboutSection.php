@@ -15,8 +15,6 @@ class AboutSection extends Model
         'title_highlight',
         'description_p1',
         'description_p2',
-        'button_text',
-        'button_link',
         'video_url',
         'is_active',
     ];
@@ -36,8 +34,6 @@ class AboutSection extends Model
             'title_highlight' => 'nullable|string|max:255',
             'description_p1' => 'required|string',
             'description_p2' => 'nullable|string',
-            'button_text' => 'nullable|string|max:100',
-            'button_link' => 'nullable|string|max:255',
             'video_url' => 'nullable|string|max:1000',
             'is_active' => 'nullable|boolean',
         ];

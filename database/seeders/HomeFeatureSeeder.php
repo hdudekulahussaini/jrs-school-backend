@@ -80,7 +80,7 @@ class HomeFeatureSeeder extends Seeder
         ];
 
         foreach ($features as $feat) {
-            HomeFeature::updateOrCreate(
+            HomeFeature::firstOrCreate(
                 ['title' => $feat['title']],
                 $feat
             );

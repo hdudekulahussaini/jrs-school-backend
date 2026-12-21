@@ -1629,6 +1629,366 @@
                 }
             }
         },
+        "/courses-offered": {
+            "get": {
+                "tags": [
+                    "Courses Offered (Frontend)"
+                ],
+                "summary": "Get Courses Offered section settings, Classes, and Intermediate Streams",
+                "description": "Returns the Courses Offered section header settings (title, subtitle, featured yellow badge, column headers) along with all active Classes (left column) and Intermediate Streams (right column) ordered by sort_order.",
+                "responses": {
+                    "200": {
+                        "description": "Courses offered fetched successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Courses offered fetched successfully"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "settings": {
+                                                    "type": "object",
+                                                    "nullable": true,
+                                                    "properties": {
+                                                        "title": {
+                                                            "type": "string",
+                                                            "example": "Courses Offered"
+                                                        },
+                                                        "subtitle": {
+                                                            "type": "string",
+                                                            "nullable": true,
+                                                            "example": "Every child explores, questions, creates and grows at their own pace."
+                                                        },
+                                                        "featured_badge": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "title": {
+                                                                    "type": "string",
+                                                                    "nullable": true,
+                                                                    "example": "IIT / JEE & NEET"
+                                                                },
+                                                                "subtitle": {
+                                                                    "type": "string",
+                                                                    "nullable": true,
+                                                                    "example": "Foundation Programme"
+                                                                },
+                                                                "icon": {
+                                                                    "type": "string",
+                                                                    "nullable": true,
+                                                                    "example": "bi bi-award"
+                                                                }
+                                                            }
+                                                        },
+                                                        "classes_header": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "heading": {
+                                                                    "type": "string",
+                                                                    "example": "CLASSES"
+                                                                },
+                                                                "badge": {
+                                                                    "type": "string",
+                                                                    "nullable": true,
+                                                                    "example": "NURSERY – GRADE 12"
+                                                                },
+                                                                "icon": {
+                                                                    "type": "string",
+                                                                    "nullable": true,
+                                                                    "example": "bi bi-book"
+                                                                }
+                                                            }
+                                                        },
+                                                        "streams_header": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "heading": {
+                                                                    "type": "string",
+                                                                    "example": "INTERMEDIATE STREAMS"
+                                                                },
+                                                                "badge": {
+                                                                    "type": "string",
+                                                                    "nullable": true,
+                                                                    "example": "CLASSES 11–12"
+                                                                },
+                                                                "icon": {
+                                                                    "type": "string",
+                                                                    "nullable": true,
+                                                                    "example": "bi bi-mortarboard"
+                                                                }
+                                                            }
+                                                        },
+                                                        "is_active": {
+                                                            "type": "boolean",
+                                                            "example": true
+                                                        },
+                                                        "updated_at": {
+                                                            "type": "string",
+                                                            "format": "date-time",
+                                                            "example": "2026-12-21T07:30:00.000000Z"
+                                                        }
+                                                    }
+                                                },
+                                                "classes": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "type": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "class",
+                                                                    "stream"
+                                                                ],
+                                                                "example": "class"
+                                                            },
+                                                            "code": {
+                                                                "type": "string",
+                                                                "nullable": true,
+                                                                "example": "01"
+                                                            },
+                                                            "title": {
+                                                                "type": "string",
+                                                                "example": "Pre-Primary"
+                                                            },
+                                                            "subtitle": {
+                                                                "type": "string",
+                                                                "nullable": true,
+                                                                "example": "Nursery, PP1, PP2"
+                                                            },
+                                                            "image_path": {
+                                                                "type": "string",
+                                                                "nullable": true,
+                                                                "example": "uploads/courses-offered/course_pre_primary.jpg"
+                                                            },
+                                                            "image_url": {
+                                                                "type": "string",
+                                                                "format": "uri",
+                                                                "nullable": true,
+                                                                "example": "https://api.jrsinternationalschooluppal.com/uploads/courses-offered/course_pre_primary.jpg"
+                                                            },
+                                                            "sort_order": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "is_active": {
+                                                                "type": "boolean",
+                                                                "example": true
+                                                            },
+                                                            "created_at": {
+                                                                "type": "string",
+                                                                "format": "date-time",
+                                                                "example": "2026-12-21T07:30:00.000000Z"
+                                                            },
+                                                            "updated_at": {
+                                                                "type": "string",
+                                                                "format": "date-time",
+                                                                "example": "2026-12-21T07:30:00.000000Z"
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "streams": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 6
+                                                            },
+                                                            "type": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "class",
+                                                                    "stream"
+                                                                ],
+                                                                "example": "stream"
+                                                            },
+                                                            "code": {
+                                                                "type": "string",
+                                                                "nullable": true,
+                                                                "example": "MPC"
+                                                            },
+                                                            "title": {
+                                                                "type": "string",
+                                                                "example": "Mathematics, Physics, Chemistry"
+                                                            },
+                                                            "subtitle": {
+                                                                "type": "string",
+                                                                "nullable": true,
+                                                                "example": "Engineering & Pure Sciences"
+                                                            },
+                                                            "image_path": {
+                                                                "type": "string",
+                                                                "nullable": true,
+                                                                "example": "uploads/courses-offered/course_mpc.jpg"
+                                                            },
+                                                            "image_url": {
+                                                                "type": "string",
+                                                                "format": "uri",
+                                                                "nullable": true,
+                                                                "example": "https://api.jrsinternationalschooluppal.com/uploads/courses-offered/course_mpc.jpg"
+                                                            },
+                                                            "sort_order": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "is_active": {
+                                                                "type": "boolean",
+                                                                "example": true
+                                                            },
+                                                            "created_at": {
+                                                                "type": "string",
+                                                                "format": "date-time",
+                                                                "example": "2026-12-21T07:30:00.000000Z"
+                                                            },
+                                                            "updated_at": {
+                                                                "type": "string",
+                                                                "format": "date-time",
+                                                                "example": "2026-12-21T07:30:00.000000Z"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "settings",
+                                                "classes",
+                                                "streams"
+                                            ]
+                                        },
+                                        "counts": {
+                                            "type": "object",
+                                            "properties": {
+                                                "classes": {
+                                                    "type": "integer",
+                                                    "example": 5
+                                                },
+                                                "streams": {
+                                                    "type": "integer",
+                                                    "example": 5
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "example": 10
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "message",
+                                        "data",
+                                        "counts"
+                                    ]
+                                },
+                                "example": {
+                                    "success": true,
+                                    "message": "Courses offered fetched successfully",
+                                    "data": {
+                                        "settings": {
+                                            "title": "Courses Offered",
+                                            "subtitle": "Every child explores, questions, creates and grows at their own pace.",
+                                            "featured_badge": {
+                                                "title": "IIT / JEE & NEET",
+                                                "subtitle": "Foundation Programme",
+                                                "icon": "bi bi-award"
+                                            },
+                                            "classes_header": {
+                                                "heading": "CLASSES",
+                                                "badge": "NURSERY – GRADE 12",
+                                                "icon": "bi bi-book"
+                                            },
+                                            "streams_header": {
+                                                "heading": "INTERMEDIATE STREAMS",
+                                                "badge": "CLASSES 11–12",
+                                                "icon": "bi bi-mortarboard"
+                                            },
+                                            "is_active": true,
+                                            "updated_at": "2026-12-21T07:30:00.000000Z"
+                                        },
+                                        "classes": [
+                                            {
+                                                "id": 1,
+                                                "type": "class",
+                                                "code": "01",
+                                                "title": "Pre-Primary",
+                                                "subtitle": "Nursery, PP1, PP2",
+                                                "image_path": "uploads/courses-offered/course_pre_primary.jpg",
+                                                "image_url": "https://api.jrsinternationalschooluppal.com/uploads/courses-offered/course_pre_primary.jpg",
+                                                "sort_order": 1,
+                                                "is_active": true,
+                                                "created_at": "2026-12-21T07:30:00.000000Z",
+                                                "updated_at": "2026-12-21T07:30:00.000000Z"
+                                            },
+                                            {
+                                                "id": 2,
+                                                "type": "class",
+                                                "code": "02",
+                                                "title": "Primary",
+                                                "subtitle": "Classes 1-5",
+                                                "image_path": null,
+                                                "image_url": null,
+                                                "sort_order": 2,
+                                                "is_active": true,
+                                                "created_at": "2026-12-21T07:30:00.000000Z",
+                                                "updated_at": "2026-12-21T07:30:00.000000Z"
+                                            }
+                                        ],
+                                        "streams": [
+                                            {
+                                                "id": 6,
+                                                "type": "stream",
+                                                "code": "MPC",
+                                                "title": "Mathematics, Physics, Chemistry",
+                                                "subtitle": "Engineering & Pure Sciences",
+                                                "image_path": "uploads/courses-offered/course_mpc.jpg",
+                                                "image_url": "https://api.jrsinternationalschooluppal.com/uploads/courses-offered/course_mpc.jpg",
+                                                "sort_order": 1,
+                                                "is_active": true,
+                                                "created_at": "2026-12-21T07:30:00.000000Z",
+                                                "updated_at": "2026-12-21T07:30:00.000000Z"
+                                            },
+                                            {
+                                                "id": 7,
+                                                "type": "stream",
+                                                "code": "BiPC",
+                                                "title": "Biology, Physics, Chemistry",
+                                                "subtitle": "Medical & Life Sciences",
+                                                "image_path": null,
+                                                "image_url": null,
+                                                "sort_order": 2,
+                                                "is_active": true,
+                                                "created_at": "2026-12-21T07:30:00.000000Z",
+                                                "updated_at": "2026-12-21T07:30:00.000000Z"
+                                            }
+                                        ]
+                                    },
+                                    "counts": {
+                                        "classes": 5,
+                                        "streams": 5,
+                                        "total": 10
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/about": {
             "get": {
                 "tags": [

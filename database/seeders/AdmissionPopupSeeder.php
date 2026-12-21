@@ -12,7 +12,7 @@ class AdmissionPopupSeeder extends Seeder
      */
     public function run(): void
     {
-        AdmissionPopup::updateOrCreate(
+        AdmissionPopup::firstOrCreate(
             ['id' => 1],
             [
                 'is_active' => true,

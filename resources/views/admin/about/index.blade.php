@@ -11,7 +11,7 @@
         <div>
             <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-jrs-navy font-heading">About JRS Section</h2>
             <p class="text-xs sm:text-sm text-slate-500">
-                Manage the main introductory story, highlights, photographs, and video on the homepage.
+                Manage the main introductory story, highlights, and video on the homepage.
             </p>
         </div>
         <a href="{{ route('admin.about.create') }}" class="inline-flex items-center justify-center rounded-lg text-xs sm:text-sm font-semibold bg-jrs-red hover:bg-red-700 text-white shadow-xs h-9 px-4 py-2 gap-2 transition-colors">
@@ -59,7 +59,6 @@
                 <thead>
                     <tr class="border-b border-slate-200 bg-slate-50/75 text-slate-500 font-medium text-xs">
                         <th class="h-10 px-4 w-14 text-center">ID</th>
-                        <th class="h-10 px-4 w-36 text-center">Photos</th>
                         <th class="h-10 px-4 min-w-[280px]">Eyebrow &amp; Headlines</th>
                         <th class="h-10 px-4 min-w-[240px]">Descriptions</th>
                         <th class="h-10 px-4 min-w-[180px]">CTA &amp; Video</th>
@@ -73,35 +72,6 @@
                             <!-- ID -->
                             <td class="p-4 align-middle text-center font-mono text-xs text-slate-500">
                                 #{{ $section->id }}
-                            </td>
-
-                            <!-- Photos (Image 1 & Image 2) -->
-                            <td class="p-4 align-middle">
-                                <div class="flex items-center justify-center gap-1.5">
-                                    <!-- Image 1 -->
-                                    <div class="group relative w-12 h-12 rounded-lg border border-slate-200 bg-slate-100 overflow-hidden shrink-0 cursor-pointer shadow-2xs"
-                                         onclick="openImageModal('{{ $section->image_1_url }}', 'Students Photo (Image 1)')"
-                                         title="Click to zoom Image 1">
-                                        @if($section->image_1_url)
-                                            <img src="{{ $section->image_1_url }}" alt="Img 1" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
-                                            <span class="absolute bottom-0 right-0 bg-slate-900/70 text-[9px] text-white px-1 font-mono leading-tight">1</span>
-                                        @else
-                                            <div class="w-full h-full flex items-center justify-center text-[10px] text-slate-400 font-medium">None</div>
-                                        @endif
-                                    </div>
-
-                                    <!-- Image 2 -->
-                                    <div class="group relative w-12 h-12 rounded-lg border border-slate-200 bg-slate-100 overflow-hidden shrink-0 cursor-pointer shadow-2xs"
-                                         onclick="openImageModal('{{ $section->image_2_url }}', 'Campus Photo (Image 2)')"
-                                         title="Click to zoom Image 2">
-                                        @if($section->image_2_url)
-                                            <img src="{{ $section->image_2_url }}" alt="Img 2" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
-                                            <span class="absolute bottom-0 right-0 bg-slate-900/70 text-[9px] text-white px-1 font-mono leading-tight">2</span>
-                                        @else
-                                            <div class="w-full h-full flex items-center justify-center text-[10px] text-slate-400 font-medium">None</div>
-                                        @endif
-                                    </div>
-                                </div>
                             </td>
 
                             <!-- Eyebrow & Headlines -->
@@ -150,16 +120,12 @@
                                         </div>
                                     @endif
 
-                                    @if($section->video_title || $section->video_url)
+                                    @if($section->video_url)
                                         <div class="flex items-center gap-1 text-[11px] text-slate-600 pt-0.5">
                                             <svg class="w-3.5 h-3.5 text-rose-600 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
-                                            @if($section->video_url)
-                                                <a href="{{ $section->video_url }}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline truncate max-w-[140px]" title="{{ $section->video_title }}">
-                                                    {{ $section->video_title ?: 'Watch Video' }}
-                                                </a>
-                                            @else
-                                                <span class="truncate max-w-[140px]">{{ $section->video_title }}</span>
-                                            @endif
+                                            <a href="{{ $section->video_url }}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline truncate max-w-[140px]">
+                                                Watch Video
+                                            </a>
                                         </div>
                                     @endif
                                 </div>
@@ -199,14 +165,14 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="p-12 text-center text-slate-500">
+                            <td colspan="6" class="p-12 text-center text-slate-500">
                                 <div class="max-w-sm mx-auto space-y-3">
                                     <div class="w-10 h-10 rounded-full border border-slate-200 bg-slate-50 text-slate-400 mx-auto flex items-center justify-center">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
                                     </div>
                                     <div class="space-y-1">
                                         <p class="font-medium text-slate-900 text-sm">No About Section content found</p>
-                                        <p class="text-xs text-slate-500">Configure the introductory story, student and campus photography for the homepage.</p>
+                                        <p class="text-xs text-slate-500">Configure the introductory story and video for the homepage.</p>
                                     </div>
                                     <a href="{{ route('admin.about.create') }}" class="inline-flex items-center justify-center rounded-md text-xs font-semibold bg-jrs-red hover:bg-red-700 text-white shadow-xs h-8 px-3">
                                         Add About Content
@@ -252,17 +218,6 @@
     </div>
 </div>
 
-<!-- Image Lightbox Modal -->
-<div id="imageLightboxModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs hidden items-center justify-center p-4" onclick="closeImageModal()">
-    <div class="relative max-w-2xl max-h-[90vh] p-2 bg-slate-950 rounded-xl border border-slate-800 shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
-        <img id="lightboxImg" src="" alt="Photo Preview" class="w-full h-auto max-h-[80vh] object-contain rounded-lg">
-        <div class="p-3 text-white text-xs font-medium flex items-center justify-between">
-            <span id="lightboxCaption" class="truncate font-mono text-slate-300"></span>
-            <button onclick="closeImageModal()" class="inline-flex items-center justify-center rounded-md border border-slate-700 text-xs text-slate-300 hover:text-white hover:bg-slate-800 px-3 py-1 transition-colors">Close (Esc)</button>
-        </div>
-    </div>
-</div>
-
 @push('scripts')
 <script>
     function confirmDelete(id, title) {
@@ -279,25 +234,9 @@
         modal.classList.add('hidden');
     }
 
-    function openImageModal(url, title) {
-        if (!url) return;
-        document.getElementById('lightboxImg').src = url;
-        document.getElementById('lightboxCaption').textContent = title;
-        const modal = document.getElementById('imageLightboxModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-    }
-
-    function closeImageModal() {
-        const modal = document.getElementById('imageLightboxModal');
-        modal.classList.remove('flex');
-        modal.classList.add('hidden');
-    }
-
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
             closeDeleteModal();
-            closeImageModal();
         }
     });
 </script>

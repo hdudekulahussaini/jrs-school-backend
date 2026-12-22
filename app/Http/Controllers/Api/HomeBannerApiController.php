@@ -25,7 +25,7 @@ class HomeBannerApiController extends Controller
      *                 nullable=true,
      *                 @OA\Property(property="id", type="integer", example=1),
      *                 @OA\Property(property="image_path", type="string", example="uploads/home_banners/home_banner_iit_jee_neet.png"),
-     *                 @OA\Property(property="image_full_url", type="string", example="http://127.0.0.1:8000/uploads/home_banners/home_banner_iit_jee_neet.png"),
+     *                 @OA\Property(property="image_full_url", type="string", example="https://api.jrsinternationalschooluppal.com/uploads/home_banners/home_banner_iit_jee_neet.png"),
      *                 @OA\Property(property="updated_at", type="string", example="2026-11-02T12:00:00.000000Z")
      *             )
      *         )

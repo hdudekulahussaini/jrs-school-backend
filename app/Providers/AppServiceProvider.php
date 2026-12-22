@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Support\Flasher;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -29,6 +30,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Ensure generated asset/url/route links use HTTPS when APP_URL is configured for HTTPS
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
+
         // Register Blade directives for PHPFlasher compatibility
         Blade::directive('flasher_render', function () {
             return "<?php echo view('admin.partials.flasher-material')->render(); ?>";

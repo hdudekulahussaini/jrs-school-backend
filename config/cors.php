@@ -19,6 +19,8 @@ return [
 
     'allowed_origins' => array_values(array_unique(array_filter(array_merge(
         [
+            'https://jrsinternationalschooluppal.com',
+            'https://www.jrsinternationalschooluppal.com',
             'https://jrs-school.vercel.app',
             'https://api.jrsinternationalschooluppal.com',
             'http://localhost:3000',

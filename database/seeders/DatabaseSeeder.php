@@ -48,6 +48,8 @@ class DatabaseSeeder extends Seeder
             MandatoryDisclosureSeeder::class,
             AdmissionPopupSeeder::class,
             CoursesOfferedSeeder::class,
+            NccSectionSeeder::class,
+            NccTrainingHighlightSeeder::class,
         ]);
     }
 }

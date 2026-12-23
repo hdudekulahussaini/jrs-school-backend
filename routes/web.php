@@ -8,6 +8,9 @@ use App\Http\Controllers\Admin\CoursesOfferedSettingController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\BeyondClassroomController;
 use App\Http\Controllers\Admin\BeyondClassroomCtaController;
+use App\Http\Controllers\Admin\NccSectionController;
+use App\Http\Controllers\Admin\NccTrainingHighlightController;
+use App\Http\Controllers\Admin\NccActivityController;
 use App\Http\Controllers\Admin\CareerBenefitController;
 use App\Http\Controllers\Admin\CareerOpportunityController;
 use App\Http\Controllers\Admin\CareerSectionController;
@@ -212,6 +215,16 @@ Route::prefix('admin')->middleware(['auth'])->group(function () {
     // Beyond Classroom CTA Banner Full CRUD Resource
     Route::resource('/beyond-classroom-cta', BeyondClassroomCtaController::class)->names('admin.beyond-classroom-cta');
     Route::post('/beyond-classroom-cta/{id}/toggle', [BeyondClassroomCtaController::class, 'toggle'])->name('admin.beyond-classroom-cta.toggle');
+
+    // NCC Wing Section Full CRUD Resource
+    Route::resource('/ncc', NccSectionController::class)->except(['show'])->names('admin.ncc');
+
+    // NCC Training Highlights Full CRUD Resource
+    Route::post('/ncc-training-highlights/{id}/toggle', [NccTrainingHighlightController::class, 'toggle'])->name('admin.ncc-training-highlights.toggle');
+    Route::resource('/ncc-training-highlights', NccTrainingHighlightController::class)->except(['show'])->names('admin.ncc-training-highlights');
+
+    // NCC Activities (Glimpses of NCC Activities Gallery — Add & Delete Only)
+    Route::resource('/ncc-activities', NccActivityController::class)->only(['index', 'create', 'store', 'destroy'])->names('admin.ncc-activities');
 
     // Latest Events Full CRUD Resource
     Route::resource('/events', SchoolEventController::class)->names('admin.events');

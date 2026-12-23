@@ -500,6 +500,156 @@
                 "type": "object",
                 "description": "Successful JSON object response. The endpoint-specific fields depend on configured database content; no sample record was available during this audit.",
                 "additionalProperties": true
+            },
+            "NccSection": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "heading": {
+                        "type": "string",
+                        "example": "About Our"
+                    },
+                    "highlighted_heading": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "NCC Wing"
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "From this year, we are going to start the NCC training (2026-2027). At JRS International School, the NCC wing provides structured training to develop disciplined, confident and responsible citizens equipped with leadership and life skills."
+                    },
+                    "image_path": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "uploads/ncc/ncc_parade.jpg"
+                    },
+                    "image_url": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "http://jrs-school.test/uploads/ncc/ncc_parade.jpg"
+                    },
+                    "features": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "icon": {
+                                    "type": "string",
+                                    "example": "bi bi-people"
+                                },
+                                "title": {
+                                    "type": "string",
+                                    "example": "Leadership Development"
+                                }
+                            }
+                        },
+                        "example": [
+                            {
+                                "icon": "bi bi-people",
+                                "title": "Leadership Development"
+                            },
+                            {
+                                "icon": "fa-solid fa-dumbbell",
+                                "title": "Physical Fitness"
+                            },
+                            {
+                                "icon": "bi bi-shield-check",
+                                "title": "Nation Building & Civic Responsibility"
+                            }
+                        ]
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "NccTrainingHighlight": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "title": {
+                        "type": "string",
+                        "example": "Drill & Parade Training"
+                    },
+                    "icon": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "bi bi-bullseye"
+                    },
+                    "image_path": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "uploads/ncc-training/drill.jpg"
+                    },
+                    "image_url": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "http://jrs-school.test/uploads/ncc-training/drill.jpg"
+                    },
+                    "sort_order": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "NccActivity": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "image_path": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "uploads/ncc-activities/activity_1.jpg"
+                    },
+                    "image_url": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "http://jrs-school.test/uploads/ncc-activities/activity_1.jpg"
+                    },
+                    "sort_order": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
             }
         }
     },
@@ -5215,7 +5365,7 @@
                         "schema": {
                             "type": "string"
                         },
-                        "description": "Optional page slug filter (e.g. about, chairman, principal, events)"
+                        "description": "Optional page slug filter (e.g. about, chairman, principal, ncc, events)"
                     }
                 ],
                 "responses": {
@@ -5415,6 +5565,127 @@
                     },
                     "404": {
                         "description": "Event tab not found"
+                    }
+                }
+            }
+        },
+        "/ncc": {
+            "get": {
+                "tags": [
+                    "NCC"
+                ],
+                "summary": "Get About Our NCC Wing section content",
+                "responses": {
+                    "200": {
+                        "description": "NCC section fetched successfully",
+                        "content": {
+                            "application/json": {
+                                "example": {
+                                    "success": true,
+                                    "message": "NCC section fetched successfully.",
+                                    "data": {
+                                        "id": 1,
+                                        "heading": "About Our",
+                                        "highlighted_heading": "NCC Wing",
+                                        "description": "From this year, we are going to start the NCC training (2026-2027). At JRS International School, the NCC wing provides structured training to develop disciplined, confident and responsible citizens equipped with leadership and life skills.",
+                                        "image_path": "uploads/ncc/ncc_parade.jpg",
+                                        "image_url": "http://jrs-school.test/uploads/ncc/ncc_parade.jpg",
+                                        "features": [
+                                            {
+                                                "icon": "bi bi-people",
+                                                "title": "Leadership Development"
+                                            },
+                                            {
+                                                "icon": "fa-solid fa-dumbbell",
+                                                "title": "Physical Fitness"
+                                            },
+                                            {
+                                                "icon": "bi bi-shield-check",
+                                                "title": "Nation Building & Civic Responsibility"
+                                            }
+                                        ],
+                                        "created_at": "2026-12-23T05:20:00.000000Z",
+                                        "updated_at": "2026-12-23T05:20:00.000000Z"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No NCC section content found"
+                    }
+                }
+            }
+        },
+        "/ncc-training-highlights": {
+            "get": {
+                "tags": [
+                    "NCC"
+                ],
+                "summary": "Get active NCC Training Highlights cards ordered by sort_order",
+                "responses": {
+                    "200": {
+                        "description": "NCC training highlights fetched successfully",
+                        "content": {
+                            "application/json": {
+                                "example": {
+                                    "success": true,
+                                    "message": "NCC training highlights fetched successfully.",
+                                    "count": 6,
+                                    "data": [
+                                        {
+                                            "id": 1,
+                                            "title": "Drill & Parade Training",
+                                            "icon": "bi bi-bullseye",
+                                            "image_path": "uploads/ncc-training/drill.jpg",
+                                            "image_url": "http://jrs-school.test/uploads/ncc-training/drill.jpg",
+                                            "sort_order": 1,
+                                            "is_active": true
+                                        },
+                                        {
+                                            "id": 2,
+                                            "title": "Physical Endurance",
+                                            "icon": "bi bi-activity",
+                                            "image_path": null,
+                                            "image_url": null,
+                                            "sort_order": 2,
+                                            "is_active": true
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/ncc-activities": {
+            "get": {
+                "tags": [
+                    "NCC"
+                ],
+                "summary": "Get active Glimpses of NCC Activities images ordered by sort_order",
+                "responses": {
+                    "200": {
+                        "description": "NCC activities fetched successfully",
+                        "content": {
+                            "application/json": {
+                                "example": {
+                                    "success": true,
+                                    "message": "NCC activities fetched successfully.",
+                                    "count": 6,
+                                    "data": [
+                                        {
+                                            "id": 1,
+                                            "image_path": "uploads/ncc-activities/activity_1.jpg",
+                                            "image_url": "http://jrs-school.test/uploads/ncc-activities/activity_1.jpg",
+                                            "sort_order": 1,
+                                            "is_active": true
+                                        }
+                                    ]
+                                }
+                            }
+                        }
                     }
                 }
             }

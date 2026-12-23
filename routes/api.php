@@ -5,6 +5,9 @@ use App\Http\Controllers\Api\AcademicJourneyApiController;
 use App\Http\Controllers\Api\AcademicProgramApiController;
 use App\Http\Controllers\Api\CoursesOfferedApiController;
 use App\Http\Controllers\Api\BeyondClassroomApiController;
+use App\Http\Controllers\Api\NccSectionApiController;
+use App\Http\Controllers\Api\NccTrainingHighlightApiController;
+use App\Http\Controllers\Api\NccActivityApiController;
 use App\Http\Controllers\Api\CareerApiController;
 use App\Http\Controllers\Api\FacilityApiController;
 use App\Http\Controllers\Api\HeroSliderApiController;
@@ -77,6 +80,11 @@ Route::get('/vision-mission', [VisionMissionApiController::class, 'index']);
 // Beyond Classroom Activities & CTA GET Endpoints (Frontend Read-Only)
 Route::get('/beyond-classrooms', [BeyondClassroomApiController::class, 'getActiveActivities']);
 Route::get('/beyond-classroom-cta', [BeyondClassroomApiController::class, 'getCta']);
+
+// NCC Wing Section, Training Highlights & Activities GET Endpoints (Frontend Read-Only)
+Route::get('/ncc', [NccSectionApiController::class, 'index']);
+Route::get('/ncc-training-highlights', [NccTrainingHighlightApiController::class, 'index']);
+Route::get('/ncc-activities', [NccActivityApiController::class, 'index']);
 
 // Latest Events GET Endpoint (for React Homepage)
 Route::get('/events', [SchoolEventApiController::class, 'getActiveEvents']);

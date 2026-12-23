@@ -344,7 +344,8 @@
 
             <!-- Beyond Classroom Page Dropdown -->
             @php
-                $isBeyondActive = request()->routeIs('admin.beyond-classrooms.*') || request()->routeIs('admin.beyond-classroom-cta.*');
+                $isNccActive = request()->routeIs('admin.ncc.*') || request()->routeIs('admin.ncc-training-highlights.*') || request()->routeIs('admin.ncc-activities.*');
+                $isBeyondActive = request()->routeIs('admin.beyond-classrooms.*') || request()->routeIs('admin.beyond-classroom-cta.*') || $isNccActive;
             @endphp
             <div class="space-y-1">
                 <button type="button" 
@@ -368,6 +369,37 @@
                         <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.beyond-classroom-cta.*') ? 'bg-white ring-2 ring-white/30' : 'bg-white/40' }}"></span>
                         <span>CTA Banner Section</span>
                     </a>
+
+                    <!-- NCC Sub-Dropdown -->
+                    <div class="space-y-1">
+                        <button type="button"
+                                id="nccDropdownBtn"
+                                onclick="toggleNccDropdown(event)"
+                                class="w-full flex items-center justify-between px-3 py-1.5 rounded-md text-xs font-medium transition-colors {{ $isNccActive ? 'bg-white/15 text-white font-semibold' : 'text-white/70 hover:text-white hover:bg-white/10' }}">
+                            <div class="flex items-center gap-2">
+                                <svg class="w-3.5 h-3.5 shrink-0 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                                <span>NCC</span>
+                            </div>
+                            <svg id="nccDropdownArrow" class="w-3 h-3 shrink-0 transition-transform duration-200 {{ $isNccActive ? 'rotate-180 text-white' : 'text-white/60' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+
+                        <div id="nccDropdownMenu" class="{{ $isNccActive ? '' : 'hidden' }} pl-3 pr-1 py-1 space-y-1 border-l border-white/10 ml-3">
+                            <a href="{{ route('admin.ncc.index') }}" class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition-colors {{ request()->routeIs('admin.ncc.*') ? 'bg-jrs-red text-white font-semibold shadow-xs' : 'text-white/70 hover:text-white hover:bg-white/10' }}">
+                                <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.ncc.*') ? 'bg-white ring-2 ring-white/30' : 'bg-white/40' }}"></span>
+                                <span>NCC Wing</span>
+                            </a>
+
+                            <a href="{{ route('admin.ncc-training-highlights.index') }}" class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition-colors {{ request()->routeIs('admin.ncc-training-highlights.*') ? 'bg-jrs-red text-white font-semibold shadow-xs' : 'text-white/70 hover:text-white hover:bg-white/10' }}">
+                                <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.ncc-training-highlights.*') ? 'bg-white ring-2 ring-white/30' : 'bg-white/40' }}"></span>
+                                <span>Training Highlights</span>
+                            </a>
+
+                            <a href="{{ route('admin.ncc-activities.index') }}" class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition-colors {{ request()->routeIs('admin.ncc-activities.*') ? 'bg-jrs-red text-white font-semibold shadow-xs' : 'text-white/70 hover:text-white hover:bg-white/10' }}">
+                                <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.ncc-activities.*') ? 'bg-white ring-2 ring-white/30' : 'bg-white/40' }}"></span>
+                                <span>NCC Activities</span>
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
 

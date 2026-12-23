@@ -127,6 +127,10 @@
             if (e) e.stopPropagation();
             toggleDropdown('mandatoryDropdownMenu', 'mandatoryDropdownArrow');
         }
+        function toggleNccDropdown(e) {
+            if (e) e.stopPropagation();
+            toggleDropdown('nccDropdownMenu', 'nccDropdownArrow');
+        }
         function toggleGalleryDropdown() { toggleDropdown('galleryDropdownMenu', 'galleryDropdownArrow'); }
         function toggleEventsPageDropdown() { toggleDropdown('eventsPageDropdownMenu', 'eventsPageDropdownArrow'); }
 
